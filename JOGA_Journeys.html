@@ -27308,22 +27308,125 @@ const GEN_CORE_META = {
   compression:{hand:1,schulter:1,rumpf:5}, pilates:{hand:0,schulter:1,rumpf:4}, lateral:{hand:2,schulter:3,rumpf:3},
   crossbody:{hand:3,schulter:2,rumpf:3}, posterior:{hand:0,schulter:1,rumpf:3}, dynamic:{hand:2,schulter:1,rumpf:5}
 };
-// Qualitative Hinweise zur Gesamtstunde. Drei Stufen: ungeeignet (Regelverstoß), erhöht (hohe Belastung), hinweis (Planungshilfe).
-// Keine Addition von Werten, keine medizinische Aussage.
-function genWarn(labKey, coreId, mixedSg){
-  const m = GEN_META[labKey], cm = GEN_CORE_META[coreId], out = [];
-  if(m.coreRules.avoid.includes(coreId)) out.push({lvl:"ungeeignet", t:"Der Core „"+GEN_CORES[coreId].name+"“ passt laut den Lab-Regeln weniger zu diesem Lab."});
-  if(m.schulter>=4) out.push({lvl:"erhöht", t:"Schultern: Das Lab fordert sie stark, danach folgen 13 Minuten Flow mit Down-Dog-Übergängen"+(cm.schulter>=3?" und ein Core mit Seitstütz":"")+". Down Dog im Flow bei Bedarf kürzer halten."});
-  if(m.hand>=4 || (m.hand>=3 && cm.hand>=3)) out.push({lvl:"erhöht", t:"Handgelenke: "+(m.hand>=4?"Das Lab belastet sie stark":"Lab und Core belasten sie")+", danach folgt Flow mit Down Dog"+(cm.hand>=2?" und ein Core mit Stütz auf den Händen":"")+". Eine Alternative für müde Handgelenke ansagen."});
-  if(m.core>=4 && cm.rumpf>=4) out.push({lvl:"erhöht", t:"Rumpf: Lab und Core fordern beide stark. Den Core klein halten und Pausen anbieten."});
-  if(m.bein>=4) out.push({lvl:"erhöht", t:"Beine: Nach dem Lab folgt die Warrior-Kette mit Einbein-Haltungen (Warrior III, Standing Split). Diese kurz halten."});
-  if(m.hand>=4) out.push({lvl:"hinweis", t:"Das Release enthält keine eigene Handgelenksentlastung. Handgelenke vor dem Release kurz ausschütteln lassen."});
-  if(labKey==="athletikpigeon") out.push({lvl:"hinweis", t:"Das Release endet mit Pigeon nach vielen Figure-Four-Positionen im Lab. Figure Four rückenliegend als gleichwertige Option ansagen."});
+
+/* ---- Flow-Familien: eine Familie für beide Runden, Runde 1 kontrolliert, Runde 2 fließender. Entwürfe, noch nicht erprobt. ---- */
+// meta: qualitative Einschätzung 1 bis 5, kein Messwert. Strength & Control ist die bestehende Warrior-Kette der Labs.
+const GEN_FLOWS = {
+  strength:{name:"Strength & Control", meta:{schulter:2,hand:2,core:2,bein:3}, draft:false},
+  grounded:{name:"Grounded Power", meta:{schulter:1,hand:2,core:2,bein:4}, draft:true,
+    r1:{desc:"Je Seite ein Durchgang: Down Dog, High Lunge, Warrior II, Skandasana zur Seite des vorderen Beins, Skandasana zur anderen Seite, Malasana, Vorbeuge, Plank, Down Dog. Vier Atemzüge in den Hauptpositionen, dazwischen Zeit für saubere Übergänge. Aus Warrior II dreht die Brust zur kurzen Mattenseite, Füße und Becken passen sich an: die Fußspitzen drehen leicht nach außen, das Becken sinkt. Ab Skandasana bleibt der Blick zur kurzen Mattenseite vorn. Malasana, Vorbeuge, Plank und Down Dog laufen in dieser Richtung. Wer die Knie schonen will, geht weniger tief in Skandasana und setzt die Hände auf Blöcke.",
+      cue:["Down Dog. Rechter Fuß nach vorn, aufrichten in die High Lunge. Arme hoch, Becken sinkt. Vier Atemzüge.","Hintere Ferse sinkt, öffnen in Warrior II. Knie über dem Knöchel. Vier Atemzüge.","Die Brust dreht zur kurzen Mattenseite vorn. Füße und Becken drehen mit, die Fußspitzen zeigen leicht nach außen. Gewicht nach rechts, Skandasana, die linke Fußspitze zeigt nach oben.","Gewicht durch die Mitte nach links. Linkes Knie beugt, rechtes Bein wird lang, rechte Fußspitze nach oben. Vier Atemzüge.","Füße etwas näher, tiefe Hocke, Malasana. Der Blick bleibt zur kurzen Mattenseite vorn.","Hände vor euch zum Boden, Beine strecken, Vorbeuge. Schritt zurück in die Plank, Down Dog, immer in Richtung der kurzen Mattenseite.","Linker Fuß nach vorn, gleiche Folge. Skandasana beginnt links, dann rechts.","Wer die Knie schonen will, geht weniger tief und setzt die Hände auf Blöcke."]},
+    r2:{desc:"Gleiche Folge, fließender. Drei Atemzüge in den Hauptpositionen, zwischen den Positionen ein Atemzug. Die Orientierung bleibt wie in Runde 1: ab Skandasana zur kurzen Mattenseite vorn.",
+      cue:["Gleiche Folge, jetzt fließender. Ein Atemzug für jeden Übergang.","Skandasana beginnt auf der Seite des vorderen Beins, dann wechselt ihr durch die Mitte.","Malasana, Vorbeuge, Plank, Down Dog: der Blick bleibt zur kurzen Mattenseite vorn.","Wer die Knie schonen will, geht weniger tief oder setzt die Hände auf Blöcke."]}},
+  spiral:{name:"Spiral Flow", meta:{schulter:3,hand:3,core:3,bein:2}, draft:true,
+    r1:{desc:"Je Seite ein Durchgang: Down Dog, High Lunge mit Open Twist, Warrior II, Reverse Warrior, Extended Side Angle, Plank mit diagonalem Kniezug, Down Dog. Die Drehung kommt aus dem Brustkorb und zieht sich durch alle Positionen, die Hüfte bleibt stabil. Je Durchgang zwei Kniezüge je Bein. Wer die Handgelenke entlasten will, lässt die Kniezüge aus und geht direkt in den Down Dog, sofern der Handstütz selbst in Ordnung ist.",
+      cue:["Down Dog. Rechter Fuß nach vorn, High Lunge. Hände vor die Brust, das Brustbein dreht über das vordere Knie. Dann die Arme weit öffnen.","Arme lösen, hintere Ferse sinkt, Warrior II. Die Hüfte öffnet sich.","Reverse Warrior. Die Brust bleibt offen.","Extended Side Angle. Unterarm oder Hand auf das Bein, oberer Arm lang. Das Brustbein dreht zur Decke auf, der Blick folgt, wenn der Nacken es mag.","Hände neben den Fuß, Schritt zurück in die Plank. Rechtes Knie zum linken Ellbogen, zurück. Linkes Knie zum rechten Ellbogen, zurück. Noch einmal. Down Dog.","Linker Fuß nach vorn, gleiche Folge."]},
+    r2:{desc:"Gleiche Folge, fließender. Reverse Warrior und Extended Side Angle wechseln zweimal fließend, ein Atemzug je Wechsel, sofern es zeitlich passt. Eine Bewegung pro Atemzug, die Drehung läuft wie eine Welle durch die Positionen.",
+      cue:["Gleiche Folge, jetzt fließender. Die Drehung läuft von einer Position in die nächste.","Reverse Warrior, Extended Side Angle, zurück in den Reverse Warrior, wieder in den Extended Side Angle. Ein Atemzug je Wechsel.","Weniger halten, mehr atmen. Kniezüge nur, wenn der Handstütz gut ist, sonst direkt in den Down Dog."]}}
+};
+// Lab-Ergänzungen in Runde 2: abgeleitet aus den bisherigen Runde-2-Texten der Labs. null = keine Ergänzung vorgesehen.
+// reg = Körperregionen, die die Ergänzung zusätzlich belastet. Bei erhöhter Belastung in diesen Regionen entfällt sie standardmäßig.
+const GEN_TD = {
+  pincha:{d:"im Down Dog Dolphin (Knie dürfen vorher ablegen), Three-Legged Dolphin zwei Atemzüge, zurück in den Down Dog. Wer die Schultern entlasten will, lässt den Dolphin aus.", c:"Im Down Dog Dolphin, Bein hoch, zwei Atemzüge. Wer die Schultern schonen will, bleibt im Down Dog."},
+  handstand:{d:"im Down Dog Three-Legged Dog mit Gewichtsverlagerung (Bein hoch, Schultern bewusst über die Hände schieben), zwei Atemzüge, zurück in den Down Dog. Wer die Schultern entlasten will, bleibt im Down Dog.", c:"Im Down Dog Bein hoch, Schultern über die Hände schieben, zwei Atemzüge. Wer die Schultern schonen will, bleibt im Down Dog."},
+  kopfstand:{d:"im Down Dog Dolphin ohne Kopfkontakt (Knie dürfen vorher ablegen), zwei Atemzüge, zurück in den Down Dog. Wer die Schultern entlasten will, bleibt im Down Dog.", c:"Im Down Dog Dolphin ohne Kopfkontakt, zwei Atemzüge. Wer die Schultern schonen will, bleibt im Down Dog."},
+  pigeon:{d:"Schritt nach vorn in die Utkatasana, Figure Four, drei Atemzüge, zurück in den Down Dog. Wer die Knie schonen will, bleibt in der Utkatasana.", c:"Utkatasana, Knöchel über das Knie, Fuß aktiv gebeugt. Drei Atemzüge."}
+};
+const GEN_TAILS = {
+  athletikpincha3:{grounded:GEN_TD.pincha, spiral:GEN_TD.pincha},
+  athletikhandstand:{grounded:GEN_TD.handstand, spiral:GEN_TD.handstand},
+  athletikkopfstand:{grounded:GEN_TD.kopfstand, spiral:GEN_TD.kopfstand},
+  athletikpigeon:{grounded:GEN_TD.pigeon, spiral:GEN_TD.pigeon},
+  athletikcrow:{
+    grounded:{d:"in der Malasana die Hände auf den Boden, Crow Lean (Gewicht nach vorn, Füße bleiben am Boden), zwei Atemzüge, dann weiter in die Vorbeuge. Wer die Handgelenke schonen will, bleibt aufrecht in der Hocke.", c:"In der Hocke Hände auf den Boden, Gewicht nach vorn, zwei Atemzüge. Die Füße bleiben am Boden."},
+    spiral:{d:"Schritt nach vorn in die Malasana, Hände auf den Boden, Crow Lean (Gewicht nach vorn, Füße bleiben am Boden), zwei Atemzüge, zurück in den Down Dog. Wer die Handgelenke schonen will, bleibt aufrecht in der Hocke.", c:"Schritt nach vorn in die Hocke, Hände auf den Boden, Gewicht nach vorn, zwei Atemzüge. Die Füße bleiben am Boden."}},
+  athletikcompression:{
+    grounded:{d:"in der Vorbeuge die Hände neben die Füße, Hüftbeuger aktiv, abwechselnd ein Knie ohne Schwung zur Brust ziehen. Wer weniger Spannung will, bleibt in der Vorbeuge.", c:"In der Vorbeuge Hände neben die Füße. Abwechselnd ein Knie ohne Schwung zur Brust ziehen."},
+    spiral:{d:"im Down Dog die Hüfte hoch, Brust Richtung Oberschenkel, zwei Pike-Pulses, zurück in den Down Dog. Wer weniger Spannung will, bleibt im Down Dog.", c:"Im Down Dog Hüfte hoch, Brust Richtung Oberschenkel. Zwei Pulses."}},
+  athletikbackbend:{
+    grounded:{d:"in der High Lunge Brustbein nach oben und Rippen unten, zwei Atemzüge. Wer den unteren Rücken schonen will, lässt die Arme unten.", c:"In der High Lunge Brustbein nach oben, Rippen unten. Zwei Atemzüge."},
+    spiral:{d:"Schritt nach vorn in die Low Lunge, Arme hoch, Brustbein nach oben und Rippen unten, zwei Atemzüge, zurück in den Down Dog. Wer den unteren Rücken schonen will, lässt die Arme unten und bleibt in der Lunge.", c:"Low Lunge, Arme hoch. Brustbein nach oben, Rippen unten. Zwei Atemzüge."}},
+  athletikdeepsquat:{grounded:null,
+    spiral:{d:"Schritt nach vorn in die Low Lunge, Hüfte nach hinten und Gewicht in die seitliche Lunge verlagern, zwei Atemzüge, zurück in die Lunge, Down Dog. Wer die Knie schonen will, bleibt in der Low Lunge.", c:"Low Lunge, Hüfte nach hinten, Gewicht in die seitliche Lunge. Zwei Atemzüge."}},
+  athletiksidecrow:{spiral:null,
+    grounded:{d:"in der Malasana Gebetshände, Ellbogen außen am Knie, das Brustbein dreht auf, zwei Atemzüge je Drehrichtung. Wer die Handgelenke schonen will, bleibt in der Hocke.", c:"In der Hocke Gebetshände, Ellbogen außen am Knie, Brustbein dreht auf. Zwei Atemzüge, dann zur anderen Seite."}},
+  athletiklsit:{
+    grounded:{d:"in der Vorbeuge die Hände neben die Füße, Schultern aktiv nach unten drücken, zwei Atemzüge. Wer die Handgelenke schonen will, bleibt in der Vorbeuge.", c:"Hände neben die Füße, drückt den Boden weg, Schultern weg von den Ohren. Zwei Atemzüge."},
+    spiral:{d:"Schritt nach vorn, Hände neben die Füße, Schultern aktiv nach unten drücken, zwei Atemzüge, zurück in den Down Dog. Wer die Handgelenke schonen will, bleibt in der Vorbeuge.", c:"Hände neben die Füße, drückt den Boden weg, Schultern weg von den Ohren. Zwei Atemzüge."}},
+  athletiksingleleg:{grounded:null, spiral:null},
+  athletiklateral:{spiral:null,
+    grounded:{d:"in der Plank in den Seitstütz drehen, drei Atemzüge, zurück in die Plank. Wer die Handgelenke schonen will, bleibt in der Plank.", c:"In der Plank in den Seitstütz drehen, drei Atemzüge, zurück in die Plank."}},
+  athletiksplit:{
+    grounded:{d:"aus der High Lunge in die Low Lunge, Hände auf Blöcken, Becken sinkt sanft, drei Atemzüge. Wer weniger Spannung will, bleibt in der High Lunge.", c:"Low Lunge, Hände auf Blöcken. Becken sinkt sanft, drei Atemzüge."},
+    spiral:{d:"Schritt nach vorn in die Low Lunge, Hände auf Blöcken, Becken sinkt sanft, drei Atemzüge, zurück in den Down Dog. Wer weniger Spannung will, bleibt im Down Dog.", c:"Low Lunge, Hände auf Blöcken. Becken sinkt sanft, drei Atemzüge."}}
+};
+const GEN_TAIL_REG = {athletikpincha3:["schulter"],athletikhandstand:["schulter","hand"],athletikcrow:["hand"],athletikkopfstand:["schulter"],athletikcompression:["core"],athletikbackbend:["schulter"],athletikdeepsquat:["bein"],athletiksidecrow:["hand"],athletiklsit:["hand","schulter"],athletiksingleleg:["bein"],athletiklateral:["schulter","hand"],athletikpigeon:["bein"],athletiksplit:[]};
+// Runde 2 von Strength & Control ohne Lab-Ergänzung: nur Sätze aus den bisherigen Texten.
+const GEN_SC_PLAIN = {desc:"Gleiche Kette, fließender. In der High Lunge fünf Lunges (hinteres Knie sinkt und hebt sich). Nach dem Standing Split: Hände zum Boden, Bein zurück, Down Dog, andere Seite.",
+  cue:["Gleiche Kette, jetzt fließender. Findet euren Rhythmus.","In der High Lunge fünf Lunges. Bleibt tief, oben nicht ganz strecken.","Nach dem Standing Split: Hände runter, Bein zurück, Down Dog. Andere Seite.","Die Kontrolle bleibt, auch wenn das Tempo steigt."]};
+// Belastung des Flows in Kombination mit dem Lab. Gibt die betroffenen Bereiche zurück oder null.
+function genFlowLoad(labKey, flowId){
+  const m = GEN_META[labKey], F = GEN_FLOWS[flowId];
+  if(flowId==="spiral"){ const hi = [m.schulter>=4&&"Schulter", m.hand>=4&&"Handgelenk", m.core>=4&&"Core"].filter(Boolean); return hi.length>=2 ? hi : null; }
+  return (m.bein>=4 && F.meta.bein>=3) ? ["Beine"] : null;
+}
+
+/* ---- Release-Varianten (Entwürfe, noch nicht erprobt). Je 6:00 und Ersatz für den ganzen Release-Teil. ---- */
+const GEN_RELEASES = {
+  a:{name:"Handgelenke & Schultern", blocks:[
+    {t:"Handgelenke lösen", d:60, desc:"Fersensitz. Hände ausschütteln, Finger weit öffnen und zur Faust schließen, Handgelenke langsam in beide Richtungen kreisen. Kein Dehnen in den Schmerz.", cue:["Setzt euch auf die Fersen. Schüttelt die Hände aus.","Finger weit öffnen, zur Faust schließen. Langsam, mehrmals.","Handgelenke langsam kreisen, in beide Richtungen."]},
+    {t:"Kind", d:60, desc:"Kind, Arme lang nach vorn, Handflächen flach. Stirn auf der Matte oder den Händen. Der Atem geht in die Schulterblätter.", cue:["Kommt ins Kind, Arme lang nach vorn.","Handflächen flach, die Schultern werden schwer.","Atmet in die Schulterblätter."]},
+    {t:"Thread the Needle rechts", d:60, desc:"Aus dem Vierfüßler den rechten Arm unter dem Körper hindurchführen. Die Schulter liegt auf, ohne aktiv in den Boden zu drücken. Eine Minute.", cue:["Thread the Needle. Schulter und Schläfe sinken, nichts drücken. Eine Minute.","Atmet in die Schulter, die auf dem Boden liegt."]},
+    {t:"Thread the Needle links", d:60, desc:"Seitenwechsel, gleicher Aufbau. Die Schulter liegt auf, ohne aktiv in den Boden zu drücken.", cue:["Seitenwechsel, gleicher Aufbau.","Die Schulter liegt einfach auf. Atmet ruhig."]},
+    {t:"Rückenlage / Knie zur Brust", d:120, desc:"Rückenlage. Die Arme liegen seitlich oder, wenn es angenehm ist, lang über dem Kopf. Schultern weich lassen, eine Minute. Dann Knie zur Brust, sanft wiegen.", cue:["Legt euch auf den Rücken. Arme seitlich ablegen oder lang über den Kopf, wie es sich gut anfühlt.","Die Schultern werden weich.","Nach einer Minute Knie zur Brust, sanft wiegen."]}]},
+  b:{name:"Hüfte & Beine", blocks:[
+    {t:"Beinrückseite rechts", d:60, desc:"Rückenlage. Das rechte Bein lang nach oben, Hände am Oberschenkel oder an der Wade, das Bein sanft heranziehen. Das Knie darf gebeugt bleiben.", cue:["Rückenlage, rechtes Bein lang nach oben. Hände an den Oberschenkel oder die Wade.","Zieht das Bein sanft heran. Das Knie darf weich bleiben."]},
+    {t:"Beinrückseite links", d:60, desc:"Seitenwechsel, gleicher Aufbau.", cue:["Seitenwechsel, gleicher Aufbau.","Das Knie darf weich bleiben."]},
+    {t:"Figure Four rechts", d:60, desc:"Rückenlage, rechter Knöchel über das linke Knie, Fuß aktiv gebeugt. Das untere Bein zur Brust ziehen, so weit es angenehm ist.", cue:["Rückenlage, rechten Knöchel über das Knie, Fuß aktiv gebeugt.","Zieht das untere Bein zu euch. Wenn das Knie zieht: Fuß tiefer, weniger heranziehen."]},
+    {t:"Figure Four links", d:60, desc:"Seitenwechsel, gleicher Aufbau.", cue:["Seitenwechsel, gleicher Aufbau.","Fuß aktiv gebeugt, das Knie bleibt weich."]},
+    {t:"Reclined Butterfly", d:60, desc:"Rückenlage, Fußsohlen zusammen, die Knie sinken zur Seite. Hände auf Bauch oder Becken.", cue:["Fußsohlen zusammen, die Knie sinken nach außen.","Stützt die Knie mit Decke oder Block, wenn es zieht."]},
+    {t:"Knie zur Brust", d:60, desc:"Beide Knie zur Brust, sanft wiegen.", cue:["Knie zur Brust, sanft wiegen. Der Rücken wird weich."]}]},
+  c:{name:"Rückenlage & Rotation", blocks:[
+    {t:"Handgelenke lösen", d:30, desc:"Rückenlage, Arme nach oben. Hände ausschütteln, Finger öffnen und schließen.", cue:["Arme nach oben, schüttelt die Hände aus. Finger öffnen und schließen."]},
+    {t:"Knie zur Brust", d:90, desc:"Beide Knie zur Brust, sanft wiegen, dann ruhig atmen.", cue:["Knie zur Brust. Sanft wiegen, dann ruhig halten.","Der untere Rücken wird breit."]},
+    {t:"Reclined Twist rechts", d:120, desc:"Rückenlage, die Knie sinken zur Seite, Arme zu einem T. Blick zur Decke oder zur anderen Seite, wie es sich für den Nacken gut anfühlt.", cue:["Knie zur Seite sinken lassen, Arme weit zu den Seiten.","Blick zur Decke. Atmet in die Flanke, die sich öffnet."]},
+    {t:"Reclined Twist links", d:120, desc:"Seitenwechsel, Knie langsam zur anderen Seite.", cue:["Seitenwechsel, Knie langsam zur anderen Seite.","Arme weit, Atem in die Flanke."]}]}
+};
+const GEN_REL_DEFAULT = {athletikhandstand:"a",athletikpincha3:"a",athletikcrow:"a",athletiksidecrow:"a",athletiklsit:"a",athletiklateral:"a",athletikdeepsquat:"b",athletiksingleleg:"b",athletiksplit:"b",athletikcompression:"b",athletikpigeon:"c",athletikkopfstand:"existing",athletikbackbend:"existing"};
+const genRelName = id => id==="existing" ? "Bestehendes Release" : GEN_RELEASES[id].name;
+
+// Qualitative Hinweise zur Gesamtstunde aus Lab, Core und Flow. Drei Stufen: ungeeignet (Regelverstoß), erhöht (hohe Belastung), hinweis (Planungshilfe).
+// reg nennt die betroffenen Bereiche. Keine Addition von Werten, keine medizinische Aussage.
+function genWarn(labKey, coreId, mixedSg, flowId){
+  const m = GEN_META[labKey], cm = GEN_CORE_META[coreId], out = [], add = (lvl,t,reg)=>out.push({lvl,t,reg:reg||[]});
+  if(m.coreRules.avoid.includes(coreId)) add("ungeeignet","Der Core „"+GEN_CORES[coreId].name+"“ passt laut den Lab-Regeln weniger zu diesem Lab.");
+  if(m.schulter>=4) add("erhöht","Schultern: Das Lab fordert sie stark, danach folgen 13 Minuten Flow mit Down-Dog-Übergängen"+(cm.schulter>=3?" und ein Core mit Seitstütz":"")+". Down Dog im Flow bei Bedarf kürzer halten.",["schulter"]);
+  if(m.hand>=4 || (m.hand>=3 && cm.hand>=3)) add("erhöht","Handgelenke: "+(m.hand>=4?"Das Lab belastet sie stark":"Lab und Core belasten sie")+", danach folgt Flow mit Down Dog"+(cm.hand>=2?" und ein Core mit Stütz auf den Händen":"")+". Eine Alternative für müde Handgelenke ansagen.",["hand"]);
+  if(m.core>=4 && cm.rumpf>=4) add("erhöht","Rumpf: Lab und Core fordern beide stark. Den Core klein halten und Pausen anbieten.",["core"]);
+  if(m.bein>=4){
+    if(flowId==="grounded") add("erhöht","Beine: Das Lab fordert sie stark, Grounded Power fordert sie weiter (High Lunge, Warrior II, Skandasana, Malasana). Skandasana weniger tief, Hände auf Blöcke.",["bein"]);
+    else if(flowId==="spiral") add("hinweis","Beine: Nach dem Lab sind sie müde. Warrior II und Side Angle bewusst kurz halten.",["bein"]);
+    else add("erhöht","Beine: Nach dem Lab folgt die Warrior-Kette mit Einbein-Haltungen (Warrior III, Standing Split). Diese kurz halten.",["bein"]);
+  }
+  if(flowId==="spiral"){
+    const hi = genFlowLoad(labKey,"spiral"), one = [m.schulter>=4&&"Schulter", m.hand>=4&&"Handgelenk", m.core>=4&&"Core"].filter(Boolean);
+    const regOf = n => ({Schulter:"schulter", Handgelenk:"hand", Core:"core"})[n];
+    if(hi) add("erhöht","Spiral Flow: Das Lab belastet "+hi.join(", ")+" schon stark, dazu kommen Plank mit Kniezügen und Side Angle. Die Kniezüge auslassen und direkt in den Down Dog wechseln, wenn der Handstütz es zulässt.",hi.map(regOf));
+    else if(one.length) add("hinweis","Spiral Flow: Die Plank mit Kniezügen kommt nach einem Lab mit hoher "+one[0]+"-Belastung. Die Kniezüge bei Bedarf auslassen.",one.map(regOf));
+  }
   if(mixedSg){
     const t = (mixedSg.title||"");
-    out.push({lvl:"hinweis", t:"Der Sonnengruß stammt aus einem anderen Lab."+(/^Sonnengruß B/.test(t) ? " Sonnengruß B enthält Warrior I und zwei Vinyasas, also mehr Stütz als Sonnengruß A. Warrior I kommt im Flow noch einmal." : /Ausfallschritt/.test(t) ? " Er enthält je eine Low Lunge im Down Dog." : "")});
+    add("hinweis","Der Sonnengruß stammt aus einem anderen Lab."+(/^Sonnengruß B/.test(t) ? " Sonnengruß B enthält Warrior I und zwei Vinyasas, also mehr Stütz als Sonnengruß A. Warrior I kommt im Flow noch einmal." : /Ausfallschritt/.test(t) ? " Er enthält je eine Low Lunge im Down Dog." : ""));
   }
-  if(/Entwurf|nicht erprobt/i.test(m.status)) out.push({lvl:"hinweis", t:"Noch nicht erprobt: "+m.status+"."});
+  if(/Entwurf|nicht erprobt/i.test(m.status)) add("hinweis","Noch nicht erprobt: "+m.status+".");
+  if(GEN_FLOWS[flowId].draft) add("hinweis","Noch nicht erprobt: Flow "+GEN_FLOWS[flowId].name+" (Entwurf).");
+  return out;
+}
+function genRelHints(labKey, relId){
+  const m = GEN_META[labKey], out = [];
+  if(m.hand>=4 && relId!=="a" && relId!=="c") out.push({lvl:"hinweis",t:"Das Release enthält keine eigene Handgelenksentlastung. Handgelenke vor dem Release kurz ausschütteln lassen.",reg:[]});
+  if(labKey==="athletikpigeon" && relId==="existing") out.push({lvl:"hinweis",t:"Das Release endet mit Pigeon nach vielen Figure-Four-Positionen im Lab. Figure Four rückenliegend als gleichwertige Option ansagen.",reg:[]});
+  if(relId!=="existing") out.push({lvl:"hinweis",t:"Noch nicht erprobt: Release "+GEN_RELEASES[relId].name+" (Entwurf).",reg:[]});
   return out;
 }
 const GEN_LVL = {ungeeignet:"Ungeeignet", erhöht:"Erhöhte Belastung", hinweis:"Hinweis"};
@@ -27336,7 +27439,8 @@ function genAthletik(opt){
     const pool = GEN_LABS.map(l=>l[0]).filter(loadOk), strat = opt.strategy || "zufall";
     const lastDay = k => { const e = taught.find(x=>x.lab===k); return e ? genDaysAgo(e.taught) : null; };
     if(strat==="vertiefung" && lastT && pool.includes(lastT.lab)){
-      labKey = lastT.lab; why.push("Vertiefung: zuletzt am "+genDe(lastT.taught)+" unterrichtet und bewusst wiederholt. Core und Sonnengruß bleiben wie zuletzt, du kannst sie oben ändern.");
+      labKey = lastT.lab; why.push("Vertiefung: zuletzt am "+genDe(lastT.taught)+" unterrichtet und bewusst wiederholt. Core, Sonnengruß, Flow und Release bleiben wie zuletzt, soweit bekannt. Du kannst sie oben ändern.");
+      if(lastT.manual) why.push("Die letzte Stunde wurde nachgetragen, deshalb stammen Core, Flow und Release nicht aus ihr.");
     } else if(strat==="rotation"){
       const never = pool.filter(k=>lastDay(k)===null);
       if(never.length){ labKey = genPick(never); why.push("Rotation: noch nicht unterrichtet."); }
@@ -27350,7 +27454,7 @@ function genAthletik(opt){
   } else why.push("Lab von dir gewählt.");
   const lab = DATA[labKey], labName = GEN_LABS.find(l=>l[0]===labKey)[1];
   const j = genClone(lab);
-  const repeat = !!(lastT && lastT.lab===labKey && (opt.strategy||"zufall")==="vertiefung" && (!opt.lab || opt.lab==="random"));   // Vertiefung: bewährte Kombination bewusst wiederholen
+  const repeat = !!(lastT && lastT.lab===labKey && (opt.strategy||"zufall")==="vertiefung" && (!opt.lab || opt.lab==="random"));
   let sgNote = "passend zum Lab", sgTitle = null, sgMixed = false;
   if(opt.mixSg){
     const flat = k => DATA[k].phases.flatMap(p=>p.blocks);
@@ -27382,17 +27486,69 @@ function genAthletik(opt){
     const cp = j.phases.find(p=>p.name==="CORE"); let at = cp.start;
     cp.blocks = coreDef.blocks.map(x=>{ const b = {time:genClock(at), title:x.t+" · "+genClock(x.d), body:x.desc+gcue(x.cue)}; at += x.d; return b; });
   }
-  const alt = cids.filter(c=>c!==coreId && !cm.avoid.includes(c)).map(c=>GEN_CORES[c].name);
-  const warn = genWarn(labKey, coreId, sgNote!=="passend zum Lab" ? {title:sgTitle} : null);
-  if(!loadOk(labKey)) warn.unshift({lvl:"erhöht", t:"Dieses Lab passt nicht zum gewählten Belastungsfilter."});
+  // Flow: alle Familien gleich gewichtet, erhöhte Belastung halbiert die Wahrscheinlichkeit. Manuelle Wahl ist immer möglich.
+  const fids = Object.keys(GEN_FLOWS); let flowId = opt.flow;
+  if(flowId && flowId!=="auto" && GEN_FLOWS[flowId]) why.push("Flow von dir gewählt.");
+  else if(repeat && lastT.flow && GEN_FLOWS[lastT.flow]){ flowId = lastT.flow; why.push("Flow: wie in der letzten unterrichteten Stunde."); }
+  else {
+    const w = fids.map(id=>genFlowLoad(labKey,id) ? 0.5 : 1);
+    let r = Math.random()*w.reduce((a,b)=>a+b,0), i = 0; while(i<fids.length-1 && r>=w[i]){ r -= w[i]; i++; } flowId = fids[i];
+    const red = fids.filter((id,k)=>w[k]<1).map(id=>GEN_FLOWS[id].name);
+    why.push("Flow: automatisch, alle drei Familien gleich gewichtet"+(red.length ? "; "+red.join(" und ")+" mit halber Wahrscheinlichkeit wegen erhöhter Belastung." : "."));
+  }
+  const F = GEN_FLOWS[flowId];
+  // Warnungen aus Lab, Core und Flow
+  const warn = genWarn(labKey, coreId, sgMixed ? {title:sgTitle} : null, flowId);
+  if(!loadOk(labKey)) warn.unshift({lvl:"erhöht", t:"Dieses Lab passt nicht zum gewählten Belastungsfilter.", reg:[]});
+  // Lab-Ergänzung in Runde 2: bei erhöhter Belastung in den betroffenen Bereichen standardmäßig ohne, manuell zuschaltbar.
+  const tail = flowId==="strength" ? {} : (GEN_TAILS[labKey] || {})[flowId] || null;
+  const tailAvail = flowId==="strength" ? true : !!tail, treg = GEN_TAIL_REG[labKey] || [], tmode = opt.tail || "auto";
+  const elevated = warn.some(x=>x.lvl==="erhöht" && x.reg.some(r=>treg.includes(r)));
+  const include = tailAvail && (tmode==="always" || (tmode==="auto" && !elevated));
+  const tailState = !tailAvail ? "none" : include ? "in" : tmode==="never" ? "out-choice" : "out-load";
+  const flowPhase = j.phases.find(p=>p.name==="FLOW"), b1 = flowPhase.blocks[0], b2 = flowPhase.blocks[1];
+  if(flowId!=="strength"){
+    b1.title = "Runde 1 · "+F.name+" · 6:30"; b1.body = F.r1.desc + gcue(F.r1.cue);
+    b2.title = "Runde 2 · "+F.name+" fließend · 6:30";
+    b2.body = F.r2.desc + (include ? " Ergänzung zum Lab (je Seite): "+tail.d : "") + gcue(F.r2.cue.concat(include ? [tail.c] : []));
+  } else if(!include){
+    b2.body = GEN_SC_PLAIN.desc + gcue(GEN_SC_PLAIN.cue);
+  }
+  const fc = j.cards.find(c=>c.phase==="FLOW");
+  if(fc){
+    if(flowId!=="strength") fc.body = "Runde 1 "+F.name+" geführt, Runde 2 fließend"+(include ? ", mit Ergänzung zum Lab." : ", ohne Lab-Ergänzung.");
+    else if(!include) fc.body = "Runde 1 Strength & Control, Runde 2 Flow & Integration, ohne Lab-Ergänzung.";
+  }
+  if(tailState==="none") why.push("Lab-Ergänzung: für diese Kombination ist keine vorgesehen.");
+  else if(tailState==="out-load") why.push("Lab-Ergänzung: entfällt wegen erhöhter Belastung, kann oben zugeschaltet werden.");
+  else if(tailState==="out-choice") why.push("Lab-Ergänzung: von dir abgewählt.");
+  // Release: automatisch nach der tatsächlichen Kombination, sonst nach Lab-Zuordnung. Manuell immer wählbar.
+  let relId = opt.release;
+  if(relId && relId!=="auto" && (relId==="existing" || GEN_RELEASES[relId])) why.push("Release von dir gewählt.");
+  else if(repeat && lastT.release && (lastT.release==="existing" || GEN_RELEASES[lastT.release])){ relId = lastT.release; why.push("Release: wie in der letzten unterrichteten Stunde."); }
+  else if(labKey==="athletikpigeon"){ relId = "c"; why.push("Release: Rückenlage & Rotation, Standard nach Flying Pigeon."); }
+  else {
+    const sc = {a:0,b:0}; warn.forEach(x=>{ if(x.reg.includes("schulter") || x.reg.includes("hand")) sc.a++; if(x.reg.includes("bein")) sc.b++; });
+    const need = (labKey==="athletikkopfstand" || labKey==="athletikbackbend") ? 2 : 1;
+    if(sc.a>sc.b && sc.a>=need){ relId = "a"; why.push("Release: Handgelenke & Schultern, weil Lab, Flow und Core Schultern oder Handgelenke belasten."); }
+    else if(sc.b>sc.a && sc.b>=need){ relId = "b"; why.push("Release: Hüfte & Beine, weil Lab und Flow die Beine belasten."); }
+    else { relId = GEN_REL_DEFAULT[labKey]; why.push(relId==="existing" ? "Release: bestehendes Release des Labs." : "Release: "+GEN_RELEASES[relId].name+", nach der Zuordnung zum Lab."); }
+  }
+  if(relId!=="existing"){
+    const rp = j.phases.find(p=>p.name==="RELEASE"); let at = rp.start;
+    rp.blocks = GEN_RELEASES[relId].blocks.map(x=>{ const b = {time:genClock(at), title:x.t+" · "+genClock(x.d), body:x.desc+gcue(x.cue)}; at += x.d; return b; });
+  }
+  warn.push(...genRelHints(labKey, relId));
   const order = {ungeeignet:0, erhöht:1, hinweis:2}; warn.sort((a,b)=>order[a.lvl]-order[b.lvl]);
+  const alt = cids.filter(c=>c!==coreId && !cm.avoid.includes(c)).map(c=>GEN_CORES[c].name);
   const m = GEN_META[labKey], total = genSum(j);
+  const tailTxt = {in:"Lab-Ergänzung: dabei", none:"Lab-Ergänzung: keine vorgesehen", "out-load":"Lab-Ergänzung: entfällt wegen erhöhter Belastung (zuschaltbar)", "out-choice":"Lab-Ergänzung: abgewählt"}[tailState];
   j.label = "Generator · Athletik · " + labName;
   j.theme = "Aus deinen Bausteinen zusammengesetzt.";
-  j.generated = { kind:"athletik", at:new Date().toISOString(), lab:labKey, labName, core:coreId, coreName:coreDef.name, sg:sgTitle, sgMixed, strategy:(opt.lab && opt.lab!=="random") ? "manuell" : (opt.strategy||"zufall"), warnings:warn.map(w=>w.lvl+": "+w.t) };
+  j.generated = { kind:"athletik", at:new Date().toISOString(), lab:labKey, labName, core:coreId, coreName:coreDef.name, sg:sgTitle, sgMixed, flow:flowId, flowName:F.name, tail:tailState, release:relId, releaseName:genRelName(relId), strategy:(opt.lab && opt.lab!=="random") ? "manuell" : (opt.strategy||"zufall"), warnings:warn.map(x=>x.lvl+": "+x.t) };
   const playlist = PLAYLISTS[labKey] ? genClone(PLAYLISTS[labKey]) : null;
   return { kind:"athletik", journey:j, playlist, total, lastToken:labKey, why, warn,
-    summary:[["Lab",labName],["Warum",why.join(" ")],["Sonnengruß A/B",sgNote],["Core",coreDef.name+" · "+coreDef.focus+(alt.length?". Alternativen: "+alt.join(", "):"")],["Planzeit",genClock(total)]],
+    summary:[["Lab",labName],["Warum",why.join(" ")],["Sonnengruß A/B",sgNote],["Core",coreDef.name+" · "+coreDef.focus+(alt.length?". Alternativen: "+alt.join(", "):"")],["Flow",F.name+" · "+tailTxt],["Release",genRelName(relId)],["Planzeit",genClock(total)]],
     details:[["Belastung (eigene Einschätzung, 1 bis 5)","Schulter "+m.schulter+" · Handgelenk "+m.hand+" · Core "+m.core+" · Bein "+m.bein+" · Mobilität "+m.mob+" · Technik "+m.tech],
       ["Material", m.material+(m.umkehr?" · Umkehrhaltung":"")],["Voraussetzung",m.voraus],["Nicht geeignet bei",m.kontra],["Sicherer Ausstieg",m.ausstieg],["Heimübung","im Lab enthalten"],["Status",m.status]] };
 }
@@ -27500,7 +27656,7 @@ function genPersist(key, res, label){
 }
 function genLoadAll(){ const s = genStore(); Object.keys(s).forEach(k => { if(s[k] && s[k].journey && s[k].journey.phases){ DATA[k] = s[k].journey; if(s[k].playlist) PLAYLISTS[k] = s[k].playlist; } }); }
 genLoadAll();
-const genUi = { opt:{athletik:{lab:"random",strategy:"zufall",mixSg:false,load:"normal",core:"auto"}, yin:{opener:"random",focus:"all",intensity:"normal"}}, res:{athletik:null, yin:null}, msg:"", date:null, confirm:null };
+const genUi = { opt:{athletik:{lab:"random",strategy:"zufall",mixSg:false,load:"normal",core:"auto",flow:"auto",tail:"auto",release:"auto"}, yin:{opener:"random",focus:"all",intensity:"normal"}}, res:{athletik:null, yin:null}, msg:"", date:null, confirm:null };
 // Speichert den aktuellen Wurf einmalig als eigene Klasse und liefert deren Schlüssel.
 function genSaveHour(kind, r){
   const s = genStore(); if(r.savedKey && s[r.savedKey]) return r.savedKey;
@@ -27525,7 +27681,7 @@ function genRender(){
       '<div class="wkw-actions"><button data-gen-open="'+kind+'">Öffnen</button><button data-gen-save="'+kind+'">Als Klasse speichern</button></div>'+taught+'</div>';
   };
   const hist = genTaught().slice(0,5);
-  const histHtml = hist.length ? '<p class="wkw-note"><b>Zuletzt unterrichtet</b><br>'+hist.map(e=>wkEsc([genDe(e.taught), e.labName, e.coreName].filter(Boolean).join(" · ")+(e.load?" · Belastung "+e.load:""))+' <button data-gen-untaught="'+wkEsc(e.key)+'">Zurücknehmen</button>').join("<br>")+'</p>' : "";
+  const histHtml = hist.length ? '<p class="wkw-note"><b>Zuletzt unterrichtet</b><br>'+hist.map(e=>wkEsc([genDe(e.taught), e.labName, e.coreName, e.flowName].filter(Boolean).join(" · ")+(e.load?" · Belastung "+e.load:""))+' <button data-gen-untaught="'+wkEsc(e.key)+'">Zurücknehmen</button>').join("<br>")+'</p>' : "";
   const card = (kind,title,controls,extra) => {
     const r = genUi.res[kind];
     return '<div class="wkw-panel"><h4 class="wkw-h">'+title+'</h4>'+controls+
@@ -27538,6 +27694,9 @@ function genRender(){
       '<label>Auswahl (bei Lab „Automatisch“)'+sel("athletik.strategy",o.athletik.strategy,[["zufall","Zufall, nicht das zuletzt unterrichtete Lab"],["rotation","Rotation: am längsten nicht unterrichtet"],["vertiefung","Vertiefung: letztes unterrichtetes Lab wiederholen"]])+'</label>'+
       '<label>Belastung'+sel("athletik.load",o.athletik.load,[["normal","Keine Einschränkung"],...Object.entries(GEN_LOAD).map(([k,v])=>[k,v[0]])])+'</label>'+
       '<label>Core'+sel("athletik.core",o.athletik.core,[["auto","Passend zum Lab"],...Object.entries(GEN_CORES).map(([k,v])=>[k,v.name])])+'</label>'+
+      '<label>Flow'+sel("athletik.flow",o.athletik.flow,[["auto","Automatisch"],...Object.entries(GEN_FLOWS).map(([k,v])=>[k,v.name])])+'</label>'+
+      '<label>Lab-Ergänzung im Flow'+sel("athletik.tail",o.athletik.tail,[["auto","Nach Empfehlung (entfällt bei erhöhter Belastung)"],["always","Immer dazu"],["never","Ohne"]])+'</label>'+
+      '<label>Release'+sel("athletik.release",o.athletik.release,[["auto","Automatisch"],["existing","Bestehendes Release des Labs"],...Object.entries(GEN_RELEASES).map(([k,v])=>[k,v.name])])+'</label>'+
       '<label>Sonnengruß A/B'+sel("athletik.mixSg",String(o.athletik.mixSg),[["false","Passend zum Lab"],["true","Aus einer anderen Stunde mischen"]])+'</label>', histHtml)+
     card("yin","Yin Flow (18 Uhr)",
       '<label>Einstieg'+sel("yin.opener",o.yin.opener,[["random","Zufällig"],...Object.entries(YIN_OPENERS).map(([k,v])=>[k,v.label])])+'</label>'+
@@ -27568,7 +27727,7 @@ function genBind(wrap, redraw){
         const r = genUi.res.athletik, key = genSaveHour("athletik", r), g = r.journey.generated;
         if(!key) throw new Error("Speichern fehlgeschlagen.");
         const h = genHist().filter(x=>x.key!==key);
-        h.push({key, lab:g.lab, labName:g.labName, core:g.core, coreName:g.coreName, sg:g.sg, sgMixed:!!g.sgMixed, taught:genUi.date||genToday(), at:g.at});
+        h.push({key, lab:g.lab, labName:g.labName, core:g.core, coreName:g.coreName, sg:g.sg, sgMixed:!!g.sgMixed, flow:g.flow, flowName:g.flowName, release:g.release, releaseName:g.releaseName, taught:genUi.date||genToday(), at:g.at});
         genUi.msg = genHistSave(h) ? "Als unterrichtet markiert und gespeichert." : "Speichern fehlgeschlagen."; redraw();
       } else if(d.genUntaught){
         if(genUi.confirm!==d.genUntaught){ genUi.confirm = d.genUntaught; genUi.msg = "Noch einmal tippen: Die Markierung und eine eventuelle Rückmeldung dazu werden entfernt. Die gespeicherte Stunde bleibt."; }
@@ -27586,7 +27745,7 @@ const genFb = { lab:GEN_LABS[0][0], date:null, msg:"" };
 function genFbView(){
   const h = genTaught();
   const items = h.map(e=>'<div class="wkw-panel"><strong>'+wkEsc(genDe(e.taught)+" · "+e.labName)+'</strong>'+
-    '<p class="wkw-note">'+wkEsc([e.coreName, e.sg ? e.sg.replace(/\s*·.*$/,"") : ""].filter(Boolean).join(" · ") || "Von dir nachgetragen")+'</p>'+
+    '<p class="wkw-note">'+wkEsc([e.coreName, e.flowName, e.releaseName, e.sg ? e.sg.replace(/\s*·.*$/,"") : ""].filter(Boolean).join(" · ") || "Von dir nachgetragen")+'</p>'+
     '<label>Belastung für die Gruppe<select data-fb-load="'+wkEsc(e.key)+'"><option value="">–</option>'+[1,2,3,4,5].map(n=>'<option value="'+n+'"'+(e.load===n?" selected":"")+'>'+n+(n===1?" · leicht":n===5?" · sehr hoch":"")+'</option>').join("")+'</select></label>'+
     '<label>Notiz<textarea rows="3" data-fb-note="'+wkEsc(e.key)+'">'+wkEsc(e.note||"")+'</textarea></label>'+
     '<div class="wkw-actions"><button data-fb-del="'+wkEsc(e.key)+'">'+(genUi.confirm===e.key?"Wirklich entfernen":"Eintrag entfernen")+'</button></div></div>').join("");
