@@ -27583,7 +27583,10 @@ const YIN_P = {
   ktc:    {name:"Knees to Chest", src:"yin", parts:["Knees to Chest"], h:[30,60,60], lage:"Rücken", reg:"R", int:1, knee:0, load:[], rebound:true},
   pendel: {name:"Kniependel", src:"yinsoftflow", parts:["Kniependel"], h:[60,120,120], lage:"Rücken", reg:"R", int:1, knee:0, load:[], rebound:true},
   sq:     {name:"Squat", src:"yin", parts:["Squat"], h:[90,120,120], lage:"Stand", reg:"H", int:2, knee:2, load:["knee","thigh"], act:true},
-  br:     {name:"Bridge", src:"yin", parts:["Bridge"], h:[120,150,150], lage:"Rücken", reg:"R", int:2, knee:0, load:["lumbar"], act:true, bend:true}
+  ssb:    {name:"Seated Side Bend", mk:["Bequemer Sitz. Rechter Unterarm oder Hand stützt sich neben dem Becken auf Boden, Block oder Kissen. Der Oberkörper neigt sich lang nach rechts, die linke Flanke wird weit. Der linke Arm muss nicht oben gehalten werden: er liegt locker am Körper, auf dem Oberschenkel oder wer mag über dem Kopf.<div class='cue'>„Bequemer Sitz. Stützt den rechten Unterarm neben dem Becken ab, auf dem Boden, einem Block oder einem Kissen.“<br>„Neigt euch zur Seite, ohne das Becken zu verlieren. Beide Sitzknochen bleiben schwer.“<br>„Der linke Arm darf locker am Körper bleiben. Die linke Flanke wird weit. Atmet dorthin.“</div>","Seitenwechsel, gleicher Aufbau.<div class='cue'>„Seitenwechsel. Gleicher Aufbau, andere Seite.“</div>"], parts:["Seated Side Bend rechts","Seated Side Bend links"], h:[90,120,150], lage:"Sitz", reg:"S", int:1, knee:0, load:["flank"], fam:"lat2"},
+  rhs:    {name:"Reclined Hamstring Stretch", mk:["Rückenlage, ein Bein bleibt lang am Boden, das andere steigt Richtung Decke. Die Hände halten den Oberschenkel oder die Wade, das Knie darf weich sein. Wer mag, nimmt ein Handtuch oder einen Gurt um den Fuß, nötig ist es nicht.<div class='cue'>„Legt euch auf den Rücken, ein Bein bleibt lang am Boden.“<br>„Das andere Bein steigt. Haltet es hinter dem Oberschenkel oder der Wade, das Knie darf weich sein.“<br>„Lasst den Rücken schwer werden. Die Hände unterstützen das Bein. Ihr müsst es nicht weiter zu euch ziehen.“<br>„Weniger Zug: den Fuß des unteren Beins aufstellen.“</div>","Seitenwechsel, gleicher Aufbau.<div class='cue'>„Das Bein langsam absetzen, kurz ausschütteln. Dann die andere Seite.“</div>"], parts:["Reclined Hamstring Stretch rechts","Reclined Hamstring Stretch links"], h:[90,120,180], lage:"Rücken", reg:"R", int:1, knee:0, load:["hamstring"]},
+  sbr:    {name:"Supported Bridge", mk:["Rückenlage, Füße aufgestellt, hüftbreit. Becken anheben, einen Block auf der niedrigsten Stufe unter das Kreuzbein schieben und das Gewicht komplett absetzen. Die Beine sind weich. Passive Haltung, keine Bridge Waves.<div class='cue'>„Füße aufgestellt, hüftbreit. Hebt das Becken an und schiebt den Block auf der niedrigsten Stufe unter das Kreuzbein.“<br>„Der Block trägt. Lasst das Gewicht ganz abgeben, die Beine werden weich.“<br>„Wenn ihr Druck im unteren Rücken spürt: Block weg oder eine flachere Position.“<br>„Wer mag und wem es angenehm bleibt: die Beine ausstrecken. Das kann den unteren Rücken stärker belasten, es ist keine Steigerung.“<br>„Becken anheben, den Block zur Seite nehmen und Wirbel für Wirbel absenken.“</div>"], parts:["Supported Bridge"], h:[120,180,240], deep4:true, lage:"Rücken", reg:"H", int:1, knee:0, load:["hipflexor"], bend:true, fam:"bridge"},
+  br:     {name:"Bridge", src:"yin", parts:["Bridge"], h:[120,150,150], lage:"Rücken", reg:"R", int:2, knee:0, load:["lumbar"], act:true, bend:true, fam:"bridge"}
 };
 // Neu geschriebene Sätze (Entwurf). exit: wird an jede Seite bzw. den Block gehängt. add: Option vor dem Ausstieg.
 const YIN_TXT = {
@@ -27597,21 +27600,24 @@ const YIN_TXT = {
   bfly:{exit:"Die Knie mit den Händen sanft zusammenführen, Beine lang."},
   rbfly:{exit:"Die Knie mit den Händen sanft zusammenführen, die Füße abstellen."},
   puppy:{add:"Bei empfindlichen Knien: eine Decke unter die Knie.", exit:"Hände unter die Schultern, zurück in den Vierfüßler."},
-  heart:{exit:"Hände Richtung Knie, langsam aufrichten."}
+  heart:{exit:"Hände Richtung Knie, langsam aufrichten."},
+  sq:{exit:"Block oder Kissen zur Seite nehmen, langsam aufrichten."},
+  ssb:{exit:"Mit dem Einatmen langsam aufrichten, Arm lösen."}
 };
 const YIN_NEUTRAL = {title:"Neutraler Vierfüßler", body:"Vierfüßler, Hände unter den Schultern, Knie unter den Hüften. Kurz ankommen.<div class='cue'>„Vierfüßler. Hände unter die Schultern, Knie unter die Hüften.“<br>„Zwei, drei Atemzüge, dann weiter.“</div>"};
 const YIN_RANK = {Stand:1.5, Sitz:1, Lunge:2, Vierf:2.5, Bauch:3, Seite:3.5, "Rücken":4};
 // Module mit kurzen und langen Varianten. X = Puppy oder Melting Heart, Y = Thread oder Open Book, N = neutraler Vierfüßler.
 const YIN_MODS = {
-  pc:  {name:"Posterior Chain", reg:"R", w:3, v:[["kurz",["cat"]],["mittel",["hb"]],["lang",["cat","hb"]]]},
+  pc:  {name:"Posterior Chain", reg:"R", w:3, v:[["kurz",["cat"]],["mittel",["hb"]],["kurz, Rückenlage",["rhs"]],["lang",["cat","hb"]],["lang",["cat","rhs"]]]},
   il:  {name:"Inner Legs", reg:"H", w:2, v:[["kurz",["dfly"]],["lang",["dfly","bfly"]],["lang, tief",["dfly","frog"]]]},
   ho:  {name:"Hip Opening", reg:"H", w:2, v:[["kurz",["dragon"]],["kurz",["swan"]],["kurz",["fig4"]],["lang",["dragon","N","swan"]],["lang",["dragon","N","fig4"]]]},
   herz:{name:"Heart Opening", reg:"S", w:3, v:[["kurz",["X"]],["kurz",["sphinx"]],["mittel",["X","sphinx"]],["mittel",["sphinx","hrest"]],["lang",["X","sphinx","hrest"]]]},
   rot: {name:"Rotation", reg:"S", w:3, v:[["kurz",["twist"]],["mittel",["Y","twist"]],["lang",["Y","ktc","twist"]]]},
-  lat: {name:"Lateral Body", reg:"S", w:1, v:[["Ergänzung",["sidemelt"]],["Ergänzung",["banana"]]]},
+  lat: {name:"Lateral Body", reg:"S", w:1, v:[["Ergänzung",["sidemelt"]],["Ergänzung",["banana"]],["Ergänzung",["ssb"]],["Sitz und Rücken",["ssb","banana"],"S"],["Sitz und Rücken",["ssb","sidemelt"],"S"]]},
   deer:{name:"Deer", reg:"H", w:1, v:[["einzeln",["deer"]]]},
   rbfly:{name:"Reclined Butterfly", reg:"H", w:2, v:[["einzeln",["rbfly"]]]},
   hrf: {name:"Half Resting Frog", reg:"H", w:1, v:[["einzeln",["hrf"]]]},
+  sbr: {name:"Supported Bridge", reg:"H", w:1, v:[["einzeln",["sbr"]]]},
   sq:  {name:"Squat (aktiv)", reg:"H", w:1, act:true, v:[["einzeln",["sq"]]]},
   br:  {name:"Bridge (aktiv)", reg:"R", w:1, act:true, v:[["einzeln",["br"]]]}
 };
@@ -27644,12 +27650,15 @@ function yinHold(id, tend){
 const yinTotal = it => it.id==="N" ? it.d : it.d*YIN_P[it.id].parts.length;
 const yinHeavy = id => id!=="N" && (YIN_P[id].int===3 || YIN_P[id].knee===2);
 // Bewertung: ungeeignet (wird nie automatisch erzeugt), erhöhte Belastung, Hinweis. Keine Belastungsmatrix, nur benannte Beobachtungen.
-function yinEval(items, ch, soft){
+function yinEval(items, ch, soft, focus){
   const out = [], add = (lvl,t,reg)=>out.push({lvl,t,reg:reg||[]});
   const ids = items.map(x=>x.id), P = ids.filter(i=>i!=="N");
   if(new Set(P).size!==P.length) add("ungeeignet","Eine Haltung kommt doppelt vor.");
   if(P.filter(i=>YIN_P[i].fam==="bfly").length>=3) add("ungeeignet","Drei sehr ähnliche Butterfly-Haltungen in einer Stunde.");
   if(P.filter(i=>YIN_P[i].fam==="lat").length>1) add("ungeeignet","Reclined Side Melt und Bananasana sind Varianten derselben Bewegung.");
+  if(P.filter(i=>YIN_P[i].fam==="bridge").length>1) add("ungeeignet","Aktive und passive Bridge nicht in derselben Stunde.");
+  if(P.includes("ssb") && (P.includes("banana")||P.includes("sidemelt")) && focus!=="S") add("erhöht","Zwei seitliche Haltungen ohne seitlichen Schwerpunkt (Seated Side Bend, "+YIN_P[P.includes("banana")?"banana":"sidemelt"].name+").");
+  if(P.filter(i=>YIN_P[i].load.includes("hamstring")).length>=3) add("hinweis","Dreimal Beinrückseite in einer Stunde ("+P.filter(i=>YIN_P[i].load.includes("hamstring")).map(i=>YIN_P[i].name).join(", ")+"). Gesamtbelastung und Schwerpunkt beachten.");
   if(P.filter(i=>YIN_P[i].fam==="hbase").length>1) add("ungeeignet","Puppy und Melting Heart sind Varianten derselben Grundhaltung.");
   if(P.filter(i=>YIN_P[i].int===3).length>2) add("ungeeignet","Mehr als zwei intensive Haltungen.");
   if(!ch.act && P.some(i=>YIN_P[i].act)) add("ungeeignet","Aktive Haltung in einem passiven Stundencharakter.");
@@ -27701,6 +27710,20 @@ const yinCueAdd = (body, line, front) => {
   if(front){ const j = body.indexOf(tag)+tag.length; return body.slice(0,j)+"„"+line+"“<br>"+body.slice(j); }
   return body.slice(0,i)+"<br>„"+line+"“"+body.slice(i);
 };
+// Sätze, die nur in der ursprünglichen Klasse stimmen, werden in generierten Stunden neutralisiert oder nur bei passender Haltezeit behalten.
+function yinNeutral(body, id, d){
+  const cut = s => { body = body.split("<br>„"+s+"“").join("").split("„"+s+"“<br>").join(""); };
+  body = body.replace(/ ?[—-] ?letzte Bewegung vor der Stille\./i,".").replace(/ ?Letzte Bewegung vor der Stille\./,"");
+  cut("Die Seite bekommt hier selten so viel Aufmerksamkeit wie heute.");
+  cut("Das ist eine der wenigen Steh-Haltungen heute.");
+  cut("Das ist die einzige Rückbeuge heute, bei der niemand etwas leisten muss.");
+  if(id==="cat" && d<=180) cut("Nehmt euch hier die zusätzliche Zeit – nichts muss forciert werden.");
+  if(id==="hrest" && d<120) cut("Lasst euch hier ruhig etwas länger Zeit.");
+  return body;
+}
+function yinBridgeWaves(){
+  return "Rückenlage, Füße aufgestellt, hüftbreit. Mehrere kleine Bridge Waves: Becken heben und senken, dann unten liegen bleiben, kein Halten nötig.<div class='cue'>„Füße aufstellen, hüftbreit.“<br>„Hebt und senkt das Becken mehrmals, ganz sanft. Dann bleibt ihr unten liegen – das ist schon die volle Haltung, kein Halten nötig.“</div>";
+}
 function yinBlocksFor(items, ch, cur0){
   const blocks = [], cards = []; let cur = cur0, prev = null, prevPose = null;
   const push = (b,d,title) => { const nb = genClone(b); nb.time = genClock(cur); nb.title = title.replace(/<[^>]+>/g,"").replace(/\s*·\s*\d+:\d\d.*$/,"")+" · "+genClock(d); blocks.push(nb); cur += d; return nb; };
@@ -27708,9 +27731,9 @@ function yinBlocksFor(items, ch, cur0){
     if(it.id==="N"){ push({body:YIN_NEUTRAL.body}, it.d, YIN_NEUTRAL.title); prevPose = "N"; return; }
     const p = YIN_P[it.id], tx = YIN_TXT[it.id] || {}, startAt = cur;
     p.parts.forEach((pt,k)=>{
-      const blk = yinBlock(p.src, pt), nb = genClone(blk), last = k===p.parts.length-1;
-      let body = nb.body;
-      if(it.id==="br") body = body.replace("<br>„Das ist die einzige Rückbeuge heute, bei der niemand etwas leisten muss.“","");
+      const blk = p.mk ? {time:"0:00", title:pt, body:p.mk[Math.min(k,p.mk.length-1)]} : yinBlock(p.src, pt), nb = genClone(blk), last = k===p.parts.length-1;
+      let body = yinNeutral(nb.body, it.id, it.d);
+      if(it.id==="br") body = yinBridgeWaves();
       if(k===0 && prevPose && prevPose!=="N"){
         const a = YIN_P[prevPose];
         if(a.lage==="Rücken" && ["Sitz","Vierf","Lunge","Stand"].includes(p.lage)) body = yinCueAdd(body,"Rollt über die Seite nach oben.",true);
@@ -27762,6 +27785,7 @@ function genYin(opt){
   const ch = YIN_CHARS[chKey];
   const dandT = ch.dand ? 60 : 120;
   const target = (ch.end - ch.start) - dandT;
+  const tend0 = ch.tend==="deep";
   const lastSet = lastT ? lastT.plan.map(x=>x.id) : (genLast().yin || []);
   const recent = new Set(gen.slice(0,2).flatMap(e=>e.plan.map(x=>x.id)));
   const allowedPose = id => { const p = YIN_P[id]; return !(soft && (p.int===3 || p.knee===2 || p.act)) && (ch.act || !p.act); };
@@ -27770,7 +27794,7 @@ function genYin(opt){
   const planOk = items => items.reduce((s,it)=>s+yinTotal(it),0)===target;
   if(repeatPlan){
     const items = repeatPlan.filter(it=>it.id==="N" || YIN_P[it.id]);
-    if(items.length===repeatPlan.length && planOk(items) && !yinEval(items,ch,soft).some(w=>w.lvl==="ungeeignet")) { plan = items; why.push("Haltezeiten wie zuletzt."); }
+    if(items.length===repeatPlan.length && planOk(items) && !yinEval(items,ch,soft,focus).some(w=>w.lvl==="ungeeignet")) { plan = items; why.push("Haltezeiten wie zuletzt."); }
     else { why.push("Die letzte Stunde ließ sich unter den jetzigen Einstellungen nicht wiederholen, daher neu zusammengesetzt."); }
   }
   let modsUsed = [];
@@ -27784,10 +27808,11 @@ function genYin(opt){
       const ws = pool.map(k=>yinWeight(YIN_MODS[k],focus,strat==="rotation"?recent:null)); let r = Math.random()*ws.reduce((a,b)=>a+b,0), i = 0;
       while(i<pool.length-1 && r>=ws[i]){ r -= ws[i]; i++; }
       const k = pool.splice(i,1)[0], m = YIN_MODS[k];
-      const opts = m.v.map(([lab,ps])=>[lab,ps.map(x=>x==="X"?genPick(["puppy","heart"]):x==="Y"?genPick(["thread","obook"]):x)]).filter(([,ps])=>ps.every(x=>x==="N"||allowedPose(x)));
+      const opts = m.v.filter(vv=>vv[2]!=="S" || focus==="S").map(([lab,ps])=>[lab,ps.map(x=>x==="X"?genPick(["puppy","heart"]):x==="Y"?genPick(["thread","obook"]):x)]).filter(([,ps])=>ps.every(x=>x==="N"||allowedPose(x)));
       if(!opts.length) continue;
       const [lab,ps] = genPick(opts), first = ps.find(x=>x!=="N");
-      mods.push({k, name:m.name, lab, ps, rank:YIN_RANK[YIN_P[first].lage] + Math.random()*0.01});
+      if(k==="lat" && ps.length>1) ps.forEach(x=>mods.push({k, name:m.name, lab, ps:[x], rank:YIN_RANK[YIN_P[x].lage] + Math.random()*0.01}));   // Sitz- und Rückenlage-Haltung stehen jeweils an passender Stelle
+      else mods.push({k, name:m.name, lab, ps, rank:YIN_RANK[YIN_P[first].lage] + Math.random()*0.01});
       items = build(mods);
       if(items.reduce((s,it)=>s+yinTotal(it),0) >= target-180) break;
     }
@@ -27797,17 +27822,18 @@ function genYin(opt){
     const d = yinFit(close, target-S0, ch.tend); if(!d) continue;
     const all = items.concat(close.map((id,i)=>({id, d:d[i]})));
     if(all.some((it,i)=>all.findIndex(x=>x.id===it.id)!==i && it.id!=="N")) continue;
-    const ev = yinEval(all,ch,soft);
+    const ev = yinEval(all,ch,soft,focus);
     if(ev.some(w=>w.lvl==="ungeeignet")) continue;
     if(strict && ev.some(w=>w.lvl==="erhöht")) continue;
     const P = all.filter(x=>x.id!=="N").map(x=>x.id);
     if(strict && ev.some(w=>/Wechsel zurück/.test(w.t)) && /\((?:[2-9])×\)/.test(ev.find(w=>/Wechsel zurück/.test(w.t)).t)) continue;
     if(focus && tries<12000){ const hit = P.filter(id=>YIN_P[id].reg===focus).length, avail = Object.keys(YIN_P).filter(id=>YIN_P[id].reg===focus && allowedPose(id)).length; if(hit < Math.min(Math.ceil(P.length*0.4), avail)) continue; }
+    if(tend0 && tries<6000 && P.length>12) continue;   // Deep Yin darf ruhiger und mit weniger Haltungen sein
     if(strat!=="vertiefung" && lastSet.length && P.filter(id=>!lastSet.includes(id)).length < (tries<6000 ? 3 : 1)) continue;
     plan = all; modsUsed = mods;
   }
   if(!plan) throw new Error("Mit diesen Einstellungen passt keine Stunde auf genau 60 Minuten. Bitte „Sanft“ ausschalten oder einen anderen Charakter wählen.");
-  const items = plan, ev = yinEval(items,ch,soft);
+  const items = plan, ev = yinEval(items,ch,soft,focus);
   const P = items.filter(x=>x.id!=="N").map(x=>x.id);
   if(focus){ const hit = P.filter(id=>YIN_P[id].reg===focus).length; focusShort = hit < Math.ceil(P.length*0.4); }
   // Stunde zusammensetzen
@@ -27835,7 +27861,7 @@ function genYin(opt){
   const warn = ev.slice();
   warn.push({lvl:"hinweis", t:"Noch nicht erprobt: Diese YIN-Stunde ist ein Entwurf aus bestehenden Bausteinen. Reihenfolge und Haltezeiten sind im Unterricht nicht geprüft. Neu geschriebene Übergangs- und Ausstiegssätze sind ebenfalls Entwurf.", reg:[]});
   if(ch.qi) warn.push({lvl:"hinweis", t:"Qi kurz als Einstieg: Die Überleitung zum Boden ist neu geschrieben und noch nicht erprobt.", reg:[]});
-  if(maxHold>180) warn.push({lvl:"hinweis", t:"Deep Yin: Einzelne ruhige, gut unterstützte Haltungen (Caterpillar, Reclined Butterfly) werden bis zu vier Minuten gehalten. Der Einstiegstext nennt dann „bis zu vier Minuten“.", reg:[]});
+  if(maxHold>180) warn.push({lvl:"hinweis", t:"Deep Yin: Einzelne ruhige, gut unterstützte Haltungen (Caterpillar, Reclined Butterfly, Supported Bridge) werden bis zu vier Minuten gehalten. Der Einstiegstext nennt dann „bis zu vier Minuten“.", reg:[]});
   if(focusShort) warn.push({lvl:"hinweis", t:"Schwerpunkt: Der Baustein-Pool bietet für diese Einstellungen nicht genug Haltungen mit diesem Schwerpunkt. Die Stunde enthält davon alle verfügbaren.", reg:[]});
   const order = {ungeeignet:0, "erhöht":1, hinweis:2}; warn.sort((a,b)=>order[a.lvl]-order[b.lvl]);
   const poseNames = P.map(id=>YIN_P[id].name);
