@@ -27555,144 +27555,307 @@ function genAthletik(opt){
       ["Material", m.material+(m.umkehr?" · Umkehrhaltung":"")],["Voraussetzung",m.voraus],["Nicht geeignet bei",m.kontra],["Sicherer Ausstieg",m.ausstieg],["Heimübung","im Lab enthalten"],["Status",m.status]] };
 }
 
-/* ---------- Yin Flow ---------- */
-// Bausteine: [Quelle, Titelanfang rechts, Titelanfang links|null]. Texte kommen unverändert aus der Quelle.
-const YIN_POSES = {
-  hb:     {name:"Half Butterfly", stage:1, region:"R", holds:[120,180,240], parts:[["yinflow2","Half Butterfly rechts"],["yinflow2","Half Butterfly links"]]},
-  deer:   {name:"Deer", stage:1, region:"H", holds:[180], intense:true, parts:[["yin","Deer R"],["yin","Deer L"]]},
-  bfly:   {name:"Butterfly", stage:1, region:"H", holds:[120,180,240], parts:[["yinflow2","Butterfly"]]},
-  dragon: {name:"Dragon", stage:2, region:"H", holds:[120], intense:true, parts:[["yinflow2","Dragon rechts"],["yinflow2","Dragon links"]]},
-  sphinx: {name:"Sphinx → Half Resting Frog", stage:2, region:"R", holds:[120], fixed:true, parts:[["yinflow2","Sphinx"],["yinflow2","Half Resting Frog rechts"],["yinflow2","Half Resting Frog links"]]},
-  frog:   {name:"Frog", stage:2, region:"H", holds:[120], intense:true, parts:[["yinflow2","Frog"]]},
-  thread: {name:"Thread the Needle", stage:2, region:"S", holds:[120,180], parts:[["yinflow2","Thread the Needle rechts"],["yinflow2","Thread the Needle links"]]},
-  heart:  {name:"Melting Heart", stage:2, region:"S", holds:[180], parts:[["yin","Melting Heart Pose"]]},
-  rbfly:  {name:"Reclined Butterfly", stage:3, region:"H", holds:[180,240], parts:[["yin","Reclined Butterfly"]]},
-  fig4:   {name:"Figure Four", stage:3, region:"H", holds:[120,180], parts:[["yinsoftflow","Figure Four rechts"],["yinsoftflow","Figure Four links"]]},
-  obook:  {name:"Open Book", stage:3, region:"S", holds:[120,180], parts:[["yinsoftflow","Open Book rechts"],["yinsoftflow","Open Book links"]]},
-  pendel: {name:"Kniependel", stage:3, region:"R", holds:[120], parts:[["yinsoftflow","Kniependel"]]},
-  twist:  {name:"Reclined Twist", stage:3, region:"R", holds:[120,180,240], required:true, parts:[["yinflow2","Reclined Twist rechts"],["yinflow2","Reclined Twist links"]]},
-  banana: {name:"Bananasana", stage:3, region:"S", holds:[120], parts:[["yinflow2","Bananasana rechts"],["yinflow2","Bananasana links"]]}
+/* ---------- Yin: Stundencharaktere, Haltungen, Module, Regeln ---------- */
+// Alle Texte stammen aus den bestehenden Klassen. Neu geschriebene Sätze (Ausstiege, Übergänge, Optionen) stehen in YIN_TXT und sind Entwurf.
+// Haltung: h = [kürzeste, bevorzugte, längste Haltezeit] in Sekunden je Seite. lage: Ausgangsposition. int: 1 ruhig bis 3 intensiv.
+// knee: 0 keine, 1 leicht, 2 deutlich. load: beanspruchte Strukturen. fam: nahe verwandte Haltungen. bend: Rückbeuge. act: aktives Element.
+const YIN_P = {
+  hb:     {name:"Half Butterfly", src:"yinflow2", parts:["Half Butterfly rechts","Half Butterfly links"], h:[120,180,180], lage:"Sitz", reg:"R", int:1, knee:1, load:["hamstring"], fam:"bfly"},
+  bfly:   {name:"Butterfly", src:"yinflow2", parts:["Butterfly"], h:[120,180,180], lage:"Sitz", reg:"H", int:2, knee:1, load:["adductor"], fam:"bfly"},
+  rbfly:  {name:"Reclined Butterfly", src:"yin", parts:["Reclined Butterfly"], h:[120,180,240], deep4:true, lage:"Rücken", reg:"H", int:1, knee:1, load:["adductor"], fam:"bfly"},
+  deer:   {name:"Deer", src:"yin", parts:["Deer R","Deer L"], h:[120,150,180], lage:"Sitz", reg:"H", int:3, knee:2, load:["hiprot","knee"]},
+  dragon: {name:"Dragon", src:"yinflow2", parts:["Dragon rechts","Dragon links"], h:[90,120,150], lage:"Lunge", reg:"H", int:3, knee:2, load:["hipflexor","knee"]},
+  frog:   {name:"Frog", src:"yinflow2", parts:["Frog"], h:[90,120,150], lage:"Vierf", reg:"H", int:3, knee:2, load:["adductor","knee"]},
+  sphinx: {name:"Sphinx", src:"yinflow2", parts:["Sphinx"], h:[120,120,180], lage:"Bauch", reg:"R", int:2, knee:0, load:["lumbar"], bend:true},
+  hrf:    {name:"Half Resting Frog", src:"yinflow2", parts:["Half Resting Frog rechts","Half Resting Frog links"], h:[60,60,90], lage:"Bauch", reg:"H", int:2, knee:1, load:["hipflexor"]},
+  thread: {name:"Thread the Needle", src:"yinflow2", parts:["Thread the Needle rechts","Thread the Needle links"], h:[120,120,180], lage:"Vierf", reg:"S", int:1, knee:1, load:["shoulder"]},
+  heart:  {name:"Melting Heart", src:"yin", parts:["Melting Heart Pose"], h:[120,180,180], lage:"Vierf", reg:"S", int:1, knee:1, load:["shoulder","chest"], fam:"hbase", bend:true},
+  puppy:  {name:"Puppy", src:"qigongyin", parts:["Puppy Pose"], h:[90,120,150], lage:"Vierf", reg:"S", int:1, knee:1, load:["shoulder","chest"], fam:"hbase", bend:true},
+  fig4:   {name:"Figure Four", src:"yinsoftflow", parts:["Figure Four rechts","Figure Four links"], h:[120,120,180], lage:"Rücken", reg:"H", int:2, knee:1, load:["hiprot"]},
+  obook:  {name:"Open Book", src:"yinsoftflow", parts:["Open Book rechts","Open Book links"], h:[120,120,180], lage:"Seite", reg:"S", int:1, knee:0, load:["shoulder"]},
+  twist:  {name:"Reclined Twist", src:"yinflow2", parts:["Reclined Twist rechts","Reclined Twist links"], h:[120,180,180], lage:"Rücken", reg:"R", int:1, knee:0, load:["lumbar"]},
+  banana: {name:"Bananasana", src:"yinflow2", parts:["Bananasana rechts","Bananasana links"], h:[120,120,180], lage:"Rücken", reg:"S", int:1, knee:0, load:["flank"], fam:"lat"},
+  sidemelt:{name:"Reclined Side Melt", src:"yin", parts:["Reclined Side Melt"], h:[120,180,180], lage:"Rücken", reg:"S", int:1, knee:0, load:["flank"], fam:"lat"},
+  dfly:   {name:"Dragonfly", src:"qigongyin", parts:["Dragonfly"], h:[120,180,180], lage:"Sitz", reg:"H", int:2, knee:0, load:["adductor"]},
+  cat:    {name:"Caterpillar", src:"qigongyin", parts:["Caterpillar"], h:[120,180,240], deep4:true, lage:"Sitz", reg:"R", int:1, knee:0, load:["hamstring"]},
+  swan:   {name:"Gentle Swan", src:"qigongyin", parts:["Gentle Swan R","Gentle Swan L"], h:[120,120,180], lage:"Vierf", reg:"H", int:2, knee:2, load:["hiprot","knee"]},
+  hrest:  {name:"Heart Rest", src:"qigongyin", parts:["Heart Rest"], h:[60,90,120], lage:"Rücken", reg:"S", int:1, knee:0, load:[], rebound:true},
+  ktc:    {name:"Knees to Chest", src:"yin", parts:["Knees to Chest"], h:[30,60,60], lage:"Rücken", reg:"R", int:1, knee:0, load:[], rebound:true},
+  pendel: {name:"Kniependel", src:"yinsoftflow", parts:["Kniependel"], h:[60,120,120], lage:"Rücken", reg:"R", int:1, knee:0, load:[], rebound:true},
+  sq:     {name:"Squat", src:"yin", parts:["Squat"], h:[90,120,120], lage:"Stand", reg:"H", int:2, knee:2, load:["knee","thigh"], act:true},
+  br:     {name:"Bridge", src:"yin", parts:["Bridge"], h:[120,150,150], lage:"Rücken", reg:"R", int:2, knee:0, load:["lumbar"], act:true, bend:true}
 };
-const YIN_ORDER = ["hb","deer","bfly","dragon","sphinx","frog","thread","heart","rbfly","fig4","obook","pendel","twist","banana"];
-const YIN_OPENERS = {
-  bewegen: {label:"Bewegen (Yin Flow 2)", src:"yinflow2", phases:["ZENTRIERUNG","FLOW"], end:1080},
-  qisonne: {label:"Qi & Sonnengruß (Yin Energy)", src:"yinenergy", phases:["AWAKEN","FLOW"], end:1500},
-  qikurz:  {label:"Qi kurz (Yin Energy)", src:"yinenergy", phases:["AWAKEN"], end:480}
+// Neu geschriebene Sätze (Entwurf). exit: wird an jede Seite bzw. den Block gehängt. add: Option vor dem Ausstieg.
+const YIN_TXT = {
+  dragon:{exit:"Hände neben den Fuß, das hintere Bein lösen, langsam in den Vierfüßler."},
+  deer:{exit:"Beine langsam lösen und lang ausstrecken, kurz ausschütteln."},
+  frog:{exit:"Hände in den Boden drücken, die Knie langsam zusammenführen, ohne Schwung. Dann zurück in den Vierfüßler."},
+  hrf:{exit:"Knie langsam zurück, Beine lang, kurz ruhen."},
+  swan:{add:"Wer das vordere Knie spürt: Fuß näher an den Körper oder eine Decke unter das Becken. Das entlastet nicht jedes Knie. Bei Knieschmerzen verlasst die Haltung und legt euch auf den Rücken: Figure Four ist dann die Alternative.", exit:"Hände nach vorn, das hintere Bein anziehen, zurück in den Vierfüßler."},
+  dfly:{add:"Wer mag, legt einen Block unter die Stirn oder die Unterarme.", exit:"Hände hinter den Körper, die Beine mit den Händen zusammenführen."},
+  cat:{add:"Der Rücken darf rund bleiben, das ist hier kein Fehler. Weniger Zug an der Beinrückseite: Knie weich oder ein Kissen darunter. Mehr Länge: das Becken auf eine Decke.", exit:"Wirbel für Wirbel aufrollen, Knie anwinkeln."},
+  bfly:{exit:"Die Knie mit den Händen sanft zusammenführen, Beine lang."},
+  rbfly:{exit:"Die Knie mit den Händen sanft zusammenführen, die Füße abstellen."},
+  puppy:{add:"Bei empfindlichen Knien: eine Decke unter die Knie.", exit:"Hände unter die Schultern, zurück in den Vierfüßler."},
+  heart:{exit:"Hände Richtung Knie, langsam aufrichten."}
 };
+const YIN_NEUTRAL = {title:"Neutraler Vierfüßler", body:"Vierfüßler, Hände unter den Schultern, Knie unter den Hüften. Kurz ankommen.<div class='cue'>„Vierfüßler. Hände unter die Schultern, Knie unter die Hüften.“<br>„Zwei, drei Atemzüge, dann weiter.“</div>"};
+const YIN_RANK = {Stand:1.5, Sitz:1, Lunge:2, Vierf:2.5, Bauch:3, Seite:3.5, "Rücken":4};
+// Module mit kurzen und langen Varianten. X = Puppy oder Melting Heart, Y = Thread oder Open Book, N = neutraler Vierfüßler.
+const YIN_MODS = {
+  pc:  {name:"Posterior Chain", reg:"R", w:3, v:[["kurz",["cat"]],["mittel",["hb"]],["lang",["cat","hb"]]]},
+  il:  {name:"Inner Legs", reg:"H", w:2, v:[["kurz",["dfly"]],["lang",["dfly","bfly"]],["lang, tief",["dfly","frog"]]]},
+  ho:  {name:"Hip Opening", reg:"H", w:2, v:[["kurz",["dragon"]],["kurz",["swan"]],["kurz",["fig4"]],["lang",["dragon","N","swan"]],["lang",["dragon","N","fig4"]]]},
+  herz:{name:"Heart Opening", reg:"S", w:3, v:[["kurz",["X"]],["kurz",["sphinx"]],["mittel",["X","sphinx"]],["mittel",["sphinx","hrest"]],["lang",["X","sphinx","hrest"]]]},
+  rot: {name:"Rotation", reg:"S", w:3, v:[["kurz",["twist"]],["mittel",["Y","twist"]],["lang",["Y","ktc","twist"]]]},
+  lat: {name:"Lateral Body", reg:"S", w:1, v:[["Ergänzung",["sidemelt"]],["Ergänzung",["banana"]]]},
+  deer:{name:"Deer", reg:"H", w:1, v:[["einzeln",["deer"]]]},
+  rbfly:{name:"Reclined Butterfly", reg:"H", w:2, v:[["einzeln",["rbfly"]]]},
+  hrf: {name:"Half Resting Frog", reg:"H", w:1, v:[["einzeln",["hrf"]]]},
+  sq:  {name:"Squat (aktiv)", reg:"H", w:1, act:true, v:[["einzeln",["sq"]]]},
+  br:  {name:"Bridge (aktiv)", reg:"R", w:1, act:true, v:[["einzeln",["br"]]]}
+};
+const YIN_CLOSE = [[],["pendel"],["ktc","pendel"],["ktc","hrest"],["hrest"]];   // Ground & Release: Abschluss, nimmt die Restzeit auf
 const YIN_FOCUS = {hueft:"H", ruecken:"R", schulter:"S"};
+const YIN_CLASSES = {yin:"Yin", qigongyin:"QIJIN", yinsoftflow:"Yin-Soft Flow", yinflow2:"Yin Flow 2", yinenergy:"Yin Energy"};
+// Stundencharaktere nach den Zeitstrukturen der bestehenden Klassen.
+const YIN_CHARS = {
+  deep:  {name:"Deep Yin", base:"yin", pre:["AWAKEN"], start:450, end:3150, phase:"MELT", tail:"yinrest", tend:"deep", act:false, dand:true, pl:"yin"},
+  deepqi:{name:"Deep Yin mit Qi kurz", base:"yinenergy", pre:["AWAKEN"], start:480, end:3120, phase:"YIN", tail:"y2", tend:"deep", act:false, dand:true, qi:true, pl:"yinenergy"},
+  flow:  {name:"Yin Flow", base:"yinflow2", pre:["ZENTRIERUNG","FLOW"], start:1080, end:3120, phase:"YIN", tail:"y2", tend:"mid", act:false, dand:true, pl:"yinflow2"},
+  energy:{name:"Yin Energy", base:"yinenergy", pre:["AWAKEN","FLOW"], start:1500, end:3120, phase:"YIN", tail:"y2", tend:"low", act:true, dand:true, pl:"yinenergy"},
+  soft:  {name:"Soft Flow", base:"yinsoftflow", pre:["AWAKEN","FLOW","EXPLORE"], start:2100, end:3300, phase:"MELT", tail:"softrest", tend:"low", act:true, dand:false, pl:"yinsoftflow"}
+};
+const YIN_OLD = {bewegen:"flow", qisonne:"energy", qikurz:"deepqi"};   // frühere Testeinträge
 function yinBlock(src, prefix){
-  const all = DATA[src].phases.flatMap(p=>p.blocks), name = x=>x.title.replace(/\s*·\s*\d+:\d\d.*$/,"");
+  const all = DATA[src].phases.flatMap(p=>p.blocks), name = x=>x.title.replace(/<[^>]+>/g,"").replace(/\s*·\s*\d+:\d\d.*$/,"");
   const b = all.find(x=>name(x)===prefix) || all.find(x=>name(x).startsWith(prefix+" "));
   if(!b) throw new Error("Baustein fehlt: "+src+" / "+prefix);
   return b;
 }
-// Passt Haltezeiten an, bis die Summe genau trifft. holdsPer ist je Pose die Zeit pro Block.
-function yinSolve(ids, target){
-  const opts = ids.map(id => { const p = YIN_POSES[id];
-    if(p.fixed) return [{d:120, total:120+60+60, holds:[120,60,60]}];
-    return p.holds.map(h => ({d:h, total:h*p.parts.length, holds:p.parts.map(()=>h)})); });
-  const res = []; (function rec(i,acc,sum){ if(res.length>400) return;
-    if(i===opts.length){ if(sum===target) res.push(acc.slice()); return; }
-    for(const o of genShuffle(opts[i])){ if(sum+o.total>target) continue; acc.push(o); rec(i+1,acc,sum+o.total); acc.pop(); } })(0,[],0);
-  return res.length ? genPick(res) : null;
+// Haltezeit je Block: aus der Haltung und der Tendenz des Stundencharakters, nie zufällig. Ruhig = obere Hälfte, kurz = untere Hälfte.
+function yinHold(id, tend){
+  const p = YIN_P[id], [mn,pf,mx] = p.h;
+  if(p.rebound) return pf;
+  if(tend==="deep") return p.deep4 ? mx : (p.int===3 ? pf : Math.min(mx, pf+30));   // intensive Haltungen bleiben bei der Standardzeit
+  if(tend==="low") return Math.max(mn, pf-30);
+  return pf;
 }
-const YIN_CLASSES = {yin:"Yin", qigongyin:"QIJIN", yinsoftflow:"Yin-Soft Flow", yinflow2:"Yin Flow 2", yinenergy:"Yin Energy"};
-const YIN_QIKURZ_DAND = "Aus dem Stand langsam zum Boden kommen und hinsetzen. Beine lang ausgestreckt, Hände neben dem Becken, Rücken lang aufgerichtet.<div class='cue'>„Das war der aktive Teil. Kommt langsam zum Boden und setzt euch hin, Beine lang ausgestreckt.“<br>„Hände neben das Becken, Rücken lang. Kurz ankommen – von hier an wird es still.“</div>";
-// Stellt aus gespeicherten Haltezeiten (je Haltung eine Dauer) eine Lösung wieder her. Null, wenn die Summe nicht passt.
-function yinRebuild(ids, ds, target){
-  if(!Array.isArray(ds) || ds.length!==ids.length) return null;
-  const sol = ids.map((id,i)=>{ const p = YIN_POSES[id]; if(!p) return null;
-    return p.fixed ? {d:120, total:240, holds:[120,60,60]} : {d:ds[i], total:ds[i]*p.parts.length, holds:p.parts.map(()=>ds[i])}; });
-  if(sol.includes(null) || sol.reduce((a,o)=>a+o.total,0)!==target || sol.some(o=>!(o.d>0))) return null;
-  return sol;
+const yinTotal = it => it.id==="N" ? it.d : it.d*YIN_P[it.id].parts.length;
+const yinHeavy = id => id!=="N" && (YIN_P[id].int===3 || YIN_P[id].knee===2);
+// Bewertung: ungeeignet (wird nie automatisch erzeugt), erhöhte Belastung, Hinweis. Keine Belastungsmatrix, nur benannte Beobachtungen.
+function yinEval(items, ch, soft){
+  const out = [], add = (lvl,t,reg)=>out.push({lvl,t,reg:reg||[]});
+  const ids = items.map(x=>x.id), P = ids.filter(i=>i!=="N");
+  if(new Set(P).size!==P.length) add("ungeeignet","Eine Haltung kommt doppelt vor.");
+  if(P.filter(i=>YIN_P[i].fam==="bfly").length>=3) add("ungeeignet","Drei sehr ähnliche Butterfly-Haltungen in einer Stunde.");
+  if(P.filter(i=>YIN_P[i].fam==="lat").length>1) add("ungeeignet","Reclined Side Melt und Bananasana sind Varianten derselben Bewegung.");
+  if(P.filter(i=>YIN_P[i].fam==="hbase").length>1) add("ungeeignet","Puppy und Melting Heart sind Varianten derselben Grundhaltung.");
+  if(P.filter(i=>YIN_P[i].int===3).length>2) add("ungeeignet","Mehr als zwei intensive Haltungen.");
+  if(!ch.act && P.some(i=>YIN_P[i].act)) add("ungeeignet","Aktive Haltung in einem passiven Stundencharakter.");
+  if(soft && P.some(i=>YIN_P[i].int===3 || YIN_P[i].knee===2 || YIN_P[i].act)) add("ungeeignet","Intensive, kniebelastende oder aktive Haltung bei „Sanft“.");
+  const last = P.length ? YIN_P[P[P.length-1]].lage : "";
+  if(last!=="Rücken" && last!=="Seite") add("ungeeignet","Die Haltungsphase endet nicht in der Rückenlage.");
+  let prev = null, between = true, back = 0, fold = 0;
+  items.forEach(it=>{
+    if(it.id==="N"){ between = true; return; }
+    const b = YIN_P[it.id];
+    if(prev){
+      const a = YIN_P[prev];
+      if(!between){
+        const shared = a.int===3 && b.int===3 ? a.load.filter(x=>b.load.includes(x)) : [];
+        if(shared.length) add("erhöht","Zwei intensive Haltungen direkt nacheinander beanspruchen dieselbe Region ("+a.name+", "+b.name+"). Eine neutrale Zwischenposition einplanen.");
+        if(a.knee===2 && b.knee===2) add("erhöht","Zwei Haltungen mit deutlicher Kniebeanspruchung direkt nacheinander ("+a.name+", "+b.name+").",["knee"]);
+        if(a.bend && b.bend && a.int+b.int>=4) add("erhöht","Zwei Rückbeugen direkt nacheinander, dabei mindestens eine mittlere Intensität ("+a.name+", "+b.name+").",["lumbar"]);
+        if(b.act && a.int===3) add("erhöht","Aktives Element direkt nach einer intensiven Haltung ("+b.name+").");
+        if((a.fam==="hbase") && b.int>=2 && b.bend) add("hinweis",a.name+" ist keine neutrale Pause. Sie reizt Schultern und Brustkorb.");
+      }
+      if(YIN_RANK[b.lage] < YIN_RANK[a.lage]-0.4){ back++; }
+      fold = (a.dir==="vor"||["hb","bfly","dfly","cat"].includes(prev)) && ["hb","bfly","dfly","cat"].includes(it.id) ? fold+1 : (["hb","bfly","dfly","cat"].includes(it.id) ? 1 : 0);
+    } else fold = ["hb","bfly","dfly","cat"].includes(it.id) ? 1 : 0;
+    if(fold>=3) add("hinweis","Drei Vorbeugen hintereinander. Eher als Orientierung: Ein Wechsel der Richtung dazwischen würde die Stunde abwechslungsreicher machen.");
+    between = !!b.rebound && b.int===1 && b.knee===0;
+    prev = it.id;
+  });
+  if(P.filter(i=>YIN_P[i].knee===2).length>=3) add("erhöht","Dreimal deutliche Kniebeanspruchung in einer Stunde ("+P.filter(i=>YIN_P[i].knee===2).map(i=>YIN_P[i].name).join(", ")+").",["knee"]);
+  if(back>0) add("hinweis","Wechsel zurück in eine frühere Ausgangsposition ("+back+"×): Der Übergang ist im Text vermerkt, ansagen und etwas Zeit lassen.");
+  const kn = P.filter(i=>YIN_P[i].knee===2);
+  if(kn.length) add("hinweis","Knie: Bei "+kn.map(i=>YIN_P[i].name).join(", ")+" eine Alternative ansagen. Bei Knieschmerzen die Haltung verlassen.",["knee"]);
+  return out;
+}
+const yinWeight = (m,focus,recent) => m.w * (focus && m.reg===focus ? 3 : 1) * (recent && !m.v.some(([,ps])=>ps.some(p=>recent.has(p))) ? 2 : 1);
+// Kleinste Abweichung von der Grundzeit, damit der Abschluss die Restzeit aufnimmt und nicht Zeit künstlich gestreckt wird.
+function yinFit(ids, need, tend){
+  if(!ids.length) return need===0 ? [] : null;
+  let best = null, bestDev = 1e9;
+  (function rec(i,acc,sum,dev){
+    if(i===ids.length){ if(sum===need && dev<bestDev){ best = acc.slice(); bestDev = dev; } return; }
+    const p = YIN_P[ids[i]], base = yinHold(ids[i],tend);
+    for(let d=p.h[0]; d<=p.h[2]; d+=30){ if(sum+d>need) break; acc.push(d); rec(i+1,acc,sum+d,dev+Math.abs(d-base)); acc.pop(); }
+  })(0,[],0,0);
+  return best;
+}
+const yinCueAdd = (body, line, front) => {
+  const tag = "<div class='cue'>", i = body.lastIndexOf("</div>");
+  if(body.indexOf(tag)<0 || i<0) return body + tag+"„"+line+"“</div>";
+  if(front){ const j = body.indexOf(tag)+tag.length; return body.slice(0,j)+"„"+line+"“<br>"+body.slice(j); }
+  return body.slice(0,i)+"<br>„"+line+"“"+body.slice(i);
+};
+function yinBlocksFor(items, ch, cur0){
+  const blocks = [], cards = []; let cur = cur0, prev = null, prevPose = null;
+  const push = (b,d,title) => { const nb = genClone(b); nb.time = genClock(cur); nb.title = title.replace(/<[^>]+>/g,"").replace(/\s*·\s*\d+:\d\d.*$/,"")+" · "+genClock(d); blocks.push(nb); cur += d; return nb; };
+  items.forEach(it=>{
+    if(it.id==="N"){ push({body:YIN_NEUTRAL.body}, it.d, YIN_NEUTRAL.title); prevPose = "N"; return; }
+    const p = YIN_P[it.id], tx = YIN_TXT[it.id] || {}, startAt = cur;
+    p.parts.forEach((pt,k)=>{
+      const blk = yinBlock(p.src, pt), nb = genClone(blk), last = k===p.parts.length-1;
+      let body = nb.body;
+      if(it.id==="br") body = body.replace("<br>„Das ist die einzige Rückbeuge heute, bei der niemand etwas leisten muss.“","");
+      if(k===0 && prevPose && prevPose!=="N"){
+        const a = YIN_P[prevPose];
+        if(a.lage==="Rücken" && ["Sitz","Vierf","Lunge","Stand"].includes(p.lage)) body = yinCueAdd(body,"Rollt über die Seite nach oben.",true);
+        else if(a.lage==="Rücken" && p.lage==="Bauch") body = yinCueAdd(body,"Dreht euch auf den Bauch.",true);
+        else if(a.lage==="Sitz" && p.lage==="Stand") body = yinCueAdd(body,"Kommt langsam in den Stand.",true);
+      }
+      if(it.id==="hrf" && k===0 && prevPose!=="sphinx") body = yinCueAdd(body,"Legt euch auf den Bauch und stützt euch auf die Unterarme.",true);
+      if(it.id==="sq" && k===0 && prevPose===null) body = yinCueAdd(body,"Kommt langsam in den Stand.",true);
+      if(tx.add && k===0) body = yinCueAdd(body, tx.add, false);
+      if(tx.exit && (last || p.parts.length>1)) body = yinCueAdd(body, tx.exit, false);
+      nb.body = body; push(nb, it.d, pt);
+    });
+    const dur = it.d*p.parts.length;
+    cards.push({label:p.name.toUpperCase().slice(0,22), phase:ch.phase, time:genClock(startAt), title:p.name, body:{H:"Hüfte",R:"Rücken und Beinrückseite",S:"Schulter und Seite"}[p.reg]+" · "+(p.parts.length>1?"je "+genClock(it.d):genClock(it.d))+(p.act?" · aktiv":"")});
+    prevPose = it.id;
+  });
+  return {blocks, cards, end:cur};
 }
 function genYin(opt){
-  const gen = genTaught("yin").filter(e=>Array.isArray(e.poses) && e.opener && YIN_OPENERS[e.opener]), lastT = gen[0] || null;
-  const strat = opt.strategy || "zufall", why = [], keys = Object.keys(YIN_OPENERS);
-  const focus = YIN_FOCUS[opt.focus] || null, soft = opt.intensity==="sanft";
-  let openerKey = opt.opener, repeat = false;
-  if(!openerKey || openerKey==="random"){
-    const day = k => { const e = gen.find(x=>x.opener===k); return e ? genDaysAgo(e.taught) : null; };
-    if(strat==="vertiefung" && lastT){ openerKey = lastT.opener; repeat = true; why.push("Vertiefung: zuletzt am "+genDe(lastT.taught)+" unterrichtete generierte Stunde, Einstieg und Haltungen bewusst wiederholt."); }
-    else if(strat==="rotation"){
-      const never = keys.filter(k=>day(k)===null);
-      if(never.length){ openerKey = genPick(never); why.push("Rotation: Einstieg noch nicht unterrichtet."); }
-      else { openerKey = keys.slice().sort((a,b)=>day(b)-day(a))[0]; why.push("Rotation: Einstieg seit "+day(openerKey)+" Tagen nicht unterrichtet."); }
-    } else {
-      if(strat==="vertiefung") why.push("Vertiefung: noch keine unterrichtete generierte YIN-Stunde gemerkt, daher zufällig.");
-      const fresh = keys.filter(k=>!lastT || k!==lastT.opener);
-      openerKey = genPick(fresh.length ? fresh : keys);
-      if(strat!=="vertiefung") why.push("Zufall"+(lastT ? ", nicht der zuletzt unterrichtete Einstieg." : "."));
+  const gen = genTaught("yin").filter(e=>e.plan && e.char && YIN_CHARS[e.char]), lastAny = genTaught("yin")[0] || null, lastT = gen[0] || null;
+  const strat = opt.strategy || "zufall", why = [], keys = Object.keys(YIN_CHARS), focus = YIN_FOCUS[opt.focus] || null, soft = opt.intensity==="sanft";
+  let chKey = YIN_OLD[opt.char] || opt.char, repeatPlan = null;
+  const rk = opt.repeatKey ? genTaught("yin").find(e=>e.key===opt.repeatKey) : null;   // gezielt aus der Historie wiederholen
+  if(rk){
+    if(YIN_CLASSES[rk.lab] && !rk.plan) return yinOriginal(rk.lab, ["Aus der Historie wiederholt: Klasse „"+YIN_CLASSES[rk.lab]+"“ (unterrichtet am "+genDe(rk.taught)+"), unverändert."]);
+    if(rk.plan && YIN_CHARS[rk.char]){ chKey = rk.char; repeatPlan = rk.plan; why.push("Aus der Historie wiederholt (unterrichtet am "+genDe(rk.taught)+"), Haltungen und Haltezeiten wie damals."); }
+  }
+  if(!chKey || chKey==="random" || chKey==="auto"){
+    const day = k => { const e = gen.find(x=>x.char===k); return e ? genDaysAgo(e.taught) : null; };
+    if(strat==="vertiefung" && lastAny){
+      if(YIN_CLASSES[lastAny.lab] && !lastAny.plan){
+        return yinOriginal(lastAny.lab, ["Vertiefung: zuletzt am "+genDe(lastAny.taught)+" wurde die Klasse „"+YIN_CLASSES[lastAny.lab]+"“ unterrichtet. Sie wird unverändert wiederholt."]);
+      }
+      if(lastT && lastAny.key===lastT.key){ chKey = lastT.char; repeatPlan = lastT.plan; why.push("Vertiefung: zuletzt am "+genDe(lastT.taught)+" unterrichtete generierte Stunde, Charakter, Haltungen und Haltezeiten bewusst wiederholt."); }
     }
-  } else why.push("Einstieg von dir gewählt.");
-  const opener = YIN_OPENERS[openerKey];
-  const yinStart = opener.end, yinEnd = 3120;                     // Savasana beginnt bei 52:00 wie in Yin Flow 2
-  const target = (yinEnd - yinStart) - 60;                        // minus Dandasana
-  const lastSet = lastT ? lastT.poses : (genLast().yin || []);
-  const pool = YIN_ORDER.filter(id => !(soft && YIN_POSES[id].intense) && id!=="banana" && id!=="twist");
-  const recent = new Set(gen.slice(0,2).flatMap(e=>e.poses));
-  const focusAvail = focus ? YIN_ORDER.filter(id => YIN_POSES[id].region===focus && (id==="twist" || id==="banana" || pool.includes(id))).length : 0;
-  let best = null, focusShort = false;
-  if(repeat){
-    const ids = lastT.poses.filter(id=>YIN_POSES[id]), sol = ids.length===lastT.poses.length ? (yinRebuild(ids, lastT.holds, target) || yinSolve(ids, target)) : null;
-    if(sol && !(soft && ids.some(id=>YIN_POSES[id].intense))){ best = {ids, sol}; why.push("Haltungen wie zuletzt"+(yinRebuild(ids,lastT.holds,target) ? ", auch die Haltezeiten." : ", Haltezeiten neu verteilt.")); }
-    else why.push("Die letzte Stunde ließ sich unter den jetzigen Einstellungen nicht wiederholen, daher neu zusammengesetzt.");
+    if(!chKey || chKey==="random" || chKey==="auto"){
+      if(strat==="vertiefung") why.push("Vertiefung: keine wiederholbare unterrichtete YIN-Stunde gemerkt, daher zufällig.");
+      if(strat==="rotation"){
+        const never = keys.filter(k=>day(k)===null);
+        if(never.length){ chKey = genPick(never); why.push("Rotation: Charakter noch nicht unterrichtet."); }
+        else { chKey = keys.slice().sort((a,b)=>day(b)-day(a))[0]; why.push("Rotation: Charakter seit "+day(chKey)+" Tagen nicht unterrichtet."); }
+      } else {
+        const fresh = keys.filter(k=>!lastT || k!==lastT.char);
+        chKey = genPick(fresh.length ? fresh : keys);
+        if(strat!=="vertiefung") why.push("Zufall"+(lastT ? ", nicht der zuletzt unterrichtete Charakter." : "."));
+      }
+    }
+  } else why.push("Charakter von dir gewählt.");
+  const ch = YIN_CHARS[chKey];
+  const dandT = ch.dand ? 60 : 120;
+  const target = (ch.end - ch.start) - dandT;
+  const lastSet = lastT ? lastT.plan.map(x=>x.id) : (genLast().yin || []);
+  const recent = new Set(gen.slice(0,2).flatMap(e=>e.plan.map(x=>x.id)));
+  const allowedPose = id => { const p = YIN_P[id]; return !(soft && (p.int===3 || p.knee===2 || p.act)) && (ch.act || !p.act); };
+  const modTypes = Object.keys(YIN_MODS).filter(k=>ch.act || !YIN_MODS[k].act);
+  let plan = null, focusShort = false;
+  const planOk = items => items.reduce((s,it)=>s+yinTotal(it),0)===target;
+  if(repeatPlan){
+    const items = repeatPlan.filter(it=>it.id==="N" || YIN_P[it.id]);
+    if(items.length===repeatPlan.length && planOk(items) && !yinEval(items,ch,soft).some(w=>w.lvl==="ungeeignet")) { plan = items; why.push("Haltezeiten wie zuletzt."); }
+    else { why.push("Die letzte Stunde ließ sich unter den jetzigen Einstellungen nicht wiederholen, daher neu zusammengesetzt."); }
   }
-  for(let tries=0; tries<20000 && !best; tries++){
-    const weight = id => (focus && YIN_POSES[id].region===focus ? 3 : 1) * (strat==="rotation" && !recent.has(id) ? 2 : 1);
-    const chosen = new Set(["twist"]);
-    const bag = []; pool.forEach(id => { for(let k=0;k<weight(id);k++) bag.push(id); });
-    const want = 5 + Math.floor(Math.random()*4);
-    for(const id of genShuffle(bag)){ if(chosen.size>=want) break; chosen.add(id); }
-    if(Math.random()<0.5) chosen.add("banana");
-    const ids = YIN_ORDER.filter(id => chosen.has(id));
-    const st = n => ids.filter(id=>YIN_POSES[id].stage===n).length;
-    if(st(1)<1 || st(2)<1 || st(3)<2) continue;                    // jede Lage kommt vor, am Ende mindestens zwei Rückenlagen
-    if(ids.filter(id=>YIN_POSES[id].intense).length>2) continue;   // höchstens zwei intensive Hüftöffner
-    let run = 1, bad = false; for(let i=1;i<ids.length;i++){ run = YIN_POSES[ids[i]].region===YIN_POSES[ids[i-1]].region ? run+1 : 1; if(run>2) bad = true; }
-    if(bad) continue;
-    if(focus){ const hit = ids.filter(id=>YIN_POSES[id].region===focus).length, need = Math.min(Math.ceil(ids.length*0.4), focusAvail); if(hit < need) continue; }
-    if(lastSet.length && ids.filter(id=>!lastSet.includes(id)).length < (tries<6000 ? 3 : 1)) continue; // Abwechslung zur letzten Stunde, bei kleinem Baustein-Pool gelockert
-    const sol = yinSolve(ids, target); if(!sol) continue;
-    best = {ids, sol};
+  let modsUsed = [];
+  for(let tries=0; tries<30000 && !plan; tries++){
+    const strict = tries<9000;
+    const pool = modTypes.slice(), mods = []; let bad = false, items = [];
+    const build = ms => { const flat = ms.slice().sort((a,b)=>a.rank-b.rank).flatMap(m=>m.ps).map(id=>id==="N" ? {id:"N", d:30} : {id, d:yinHold(id,ch.tend)});
+      const out = []; flat.forEach((it,i)=>{ if(i>0 && it.id!=="N" && flat[i-1].id!=="N" && yinHeavy(flat[i-1].id) && yinHeavy(it.id)) out.push({id:"N", d:30}); out.push(it); }); return out; };
+    // Module wählen, bis die Zeit bis auf den flexiblen Abschluss gefüllt ist: Auswahl und Anzahl steuern die Dauer, nicht gestreckte Haltezeiten.
+    while(pool.length){
+      const ws = pool.map(k=>yinWeight(YIN_MODS[k],focus,strat==="rotation"?recent:null)); let r = Math.random()*ws.reduce((a,b)=>a+b,0), i = 0;
+      while(i<pool.length-1 && r>=ws[i]){ r -= ws[i]; i++; }
+      const k = pool.splice(i,1)[0], m = YIN_MODS[k];
+      const opts = m.v.map(([lab,ps])=>[lab,ps.map(x=>x==="X"?genPick(["puppy","heart"]):x==="Y"?genPick(["thread","obook"]):x)]).filter(([,ps])=>ps.every(x=>x==="N"||allowedPose(x)));
+      if(!opts.length) continue;
+      const [lab,ps] = genPick(opts), first = ps.find(x=>x!=="N");
+      mods.push({k, name:m.name, lab, ps, rank:YIN_RANK[YIN_P[first].lage] + Math.random()*0.01});
+      items = build(mods);
+      if(items.reduce((s,it)=>s+yinTotal(it),0) >= target-180) break;
+    }
+    if(bad || items.reduce((s,it)=>s+yinTotal(it),0) > target) continue;
+    const S0 = items.reduce((s,it)=>s+yinTotal(it),0);
+    const close = genPick(YIN_CLOSE.filter(c=>c.every(allowedPose)));
+    const d = yinFit(close, target-S0, ch.tend); if(!d) continue;
+    const all = items.concat(close.map((id,i)=>({id, d:d[i]})));
+    if(all.some((it,i)=>all.findIndex(x=>x.id===it.id)!==i && it.id!=="N")) continue;
+    const ev = yinEval(all,ch,soft);
+    if(ev.some(w=>w.lvl==="ungeeignet")) continue;
+    if(strict && ev.some(w=>w.lvl==="erhöht")) continue;
+    const P = all.filter(x=>x.id!=="N").map(x=>x.id);
+    if(strict && ev.some(w=>/Wechsel zurück/.test(w.t)) && /\((?:[2-9])×\)/.test(ev.find(w=>/Wechsel zurück/.test(w.t)).t)) continue;
+    if(focus && tries<12000){ const hit = P.filter(id=>YIN_P[id].reg===focus).length, avail = Object.keys(YIN_P).filter(id=>YIN_P[id].reg===focus && allowedPose(id)).length; if(hit < Math.min(Math.ceil(P.length*0.4), avail)) continue; }
+    if(strat!=="vertiefung" && lastSet.length && P.filter(id=>!lastSet.includes(id)).length < (tries<6000 ? 3 : 1)) continue;
+    plan = all; modsUsed = mods;
   }
-  if(!best) throw new Error("Mit diesen Einstellungen passt keine Stunde auf genau 60 Minuten. Bitte einen längeren Einstieg oder Intensität „Normal“ wählen.");
-  if(focus){ const hit = best.ids.filter(id=>YIN_POSES[id].region===focus).length; focusShort = hit < Math.ceil(best.ids.length*0.4); }
-  const src = DATA[opener.src];
-  const phases = src.phases.filter(p=>opener.phases.includes(p.name)).map(p=>genClone(p));
-  if(openerKey==="qikurz") phases.forEach(p=>p.blocks.forEach(b=>{ b.body = b.body.replace("<br>„Das ist der letzte Moment vor dem Flow.“",""); }));
-  const dand = genClone(yinBlock("yinflow2","Dandasana"));
-  if(openerKey==="qikurz") dand.body = YIN_QIKURZ_DAND;
-  let cur = yinStart; const yinBlocks = []; const cards = [];
-  const addBlock = (b, dur, title) => { const nb = genClone(b); nb.time = genClock(cur); nb.title = title.replace(/\s*·\s*\d+:\d\d.*$/,"") + " · " + genClock(dur); yinBlocks.push(nb); cur += dur; };
-  addBlock(dand, 60, dand.title);
-  best.ids.forEach((id,i) => { const p = YIN_POSES[id], o = best.sol[i], startAt = cur;
-    p.parts.forEach((pt,k) => { const blk = yinBlock(pt[0],pt[1]); addBlock(blk, o.holds[k], blk.title); });
-    cards.push({label:p.name.toUpperCase().slice(0,22), phase:"YIN", time:genClock(startAt), title:p.name,
-      body:{H:"Hüfte",R:"Rücken und Beinrückseite",S:"Schulter und Seite"}[p.region]+" · "+(p.fixed?"2:00 + je 1:00":(p.parts.length>1?"je ":"")+genClock(o.d))}); });
-  const yinPhase = {name:"YIN", range:Math.floor(yinStart/60)+"–"+Math.floor(yinEnd/60), start:yinStart, blocks:yinBlocks};
-  const y2 = DATA.yinflow2;
-  const tail = y2.phases.filter(p=>p.name==="SAVASANA"||p.name==="ENDING").map(p=>genClone(p));
-  const allPh = [...phases, yinPhase, ...tail];
-  allPh.forEach(p=>p.blocks.forEach(b=>{ b.title = b.title.replace(/(·\s*\d+:\d\d)\s*Min\.\s*$/,"$1"); }));   // einheitliche Zeitangabe „· m:ss“
-  const warn = [{lvl:"hinweis", t:"Noch nicht erprobt: Diese YIN-Stunde ist ein Entwurf aus bestehenden Bausteinen. Reihenfolge und Haltezeiten sind im Unterricht nicht geprüft.", reg:[]}];
-  if(openerKey==="qikurz") warn.push({lvl:"hinweis", t:"Qi kurz: Die Überleitung zum Boden ist neu geschrieben und noch nicht erprobt. Danach folgen "+Math.round(((yinEnd-yinStart))/60)+" Minuten Bodenphase.", reg:[]});
+  if(!plan) throw new Error("Mit diesen Einstellungen passt keine Stunde auf genau 60 Minuten. Bitte „Sanft“ ausschalten oder einen anderen Charakter wählen.");
+  const items = plan, ev = yinEval(items,ch,soft);
+  const P = items.filter(x=>x.id!=="N").map(x=>x.id);
+  if(focus){ const hit = P.filter(id=>YIN_P[id].reg===focus).length; focusShort = hit < Math.ceil(P.length*0.4); }
+  // Stunde zusammensetzen
+  const base = DATA[ch.base], y2 = DATA.yinflow2;
+  const pre = base.phases.filter(p=>ch.pre.includes(p.name)).map(p=>genClone(p));
+  if(ch.qi) pre.forEach(p=>p.blocks.forEach(b=>{ b.body = b.body.replace("<br>„Das ist der letzte Moment vor dem Flow.“",""); }));
+  const maxHold = Math.max(...items.filter(x=>x.id!=="N").map(x=>x.d));
+  if(chKey==="deep" && maxHold>180) pre.forEach(p=>p.blocks.forEach(b=>{ b.body = b.body.replace("bis zu drei Minuten pro Haltung","bis zu vier Minuten pro Haltung"); }));
+  const floor = []; let cur = ch.start;
+  const addFixed = (b,dur,title) => { const nb = genClone(b); nb.time = genClock(cur); nb.title = title.replace(/<[^>]+>/g,"").replace(/\s*·\s*\d+:\d\d.*$/,"")+" · "+genClock(dur); floor.push(nb); cur += dur; };
+  if(ch.dand){
+    const dand = genClone(yinBlock("yinflow2","Dandasana"));
+    if(chKey==="deepqi") dand.body = "Aus dem Stand langsam zum Boden kommen und hinsetzen. Beine lang ausgestreckt, Hände neben dem Becken, Rücken lang aufgerichtet.<div class='cue'>„Das war der aktive Teil. Kommt langsam zum Boden und setzt euch hin, Beine lang ausgestreckt.“<br>„Hände neben das Becken, Rücken lang. Kurz ankommen – von hier an wird es still.“</div>";
+    addFixed(dand, 60, "Dandasana");
+  } else addFixed(yinBlock("yinsoftflow","Im Sitz ankommen"), 120, "Im Sitz ankommen");
+  const built = yinBlocksFor(items, ch, cur); floor.push(...built.blocks);
+  const floorPhase = {name:ch.phase, range:genClock(ch.start)+"–"+genClock(ch.end), start:ch.start, blocks:floor};
+  let tail, tailCards;
+  if(ch.tail==="yinrest"){ tail = [genClone(DATA.yin.phases.find(p=>p.name==="REST"))]; tail[0].blocks.forEach(b=>{ b.title = "Savasana · 7:30"; }); tailCards = [{label:"REST", phase:"REST", time:"52:30", title:"Savasana · 7:30", body:"Ankommen, Stille, über die Seite zurück nach oben."}]; }
+  else if(ch.tail==="softrest"){ tail = [genClone(DATA.yinsoftflow.phases.find(p=>p.name==="REST"))]; tailCards = (DATA.yinsoftflow.cards||[]).filter(c=>c.phase==="REST"); }
+  else { tail = y2.phases.filter(p=>p.name==="SAVASANA"||p.name==="ENDING").map(p=>genClone(p)); tailCards = (y2.cards||[]).filter(c=>c.phase==="SAVASANA"); }
+  const allPh = [...pre, floorPhase, ...tail];
+  allPh.forEach(p=>p.blocks.forEach(b=>{ b.title = b.title.replace(/(·\s*\d+:\d\d)\s*Min\.\s*$/,"$1"); }));
+  const preCards = (base.cards||[]).filter(c=>ch.pre.includes(c.phase) && (+c.time.split(":")[0])*60 < ch.start);
+  const warn = ev.slice();
+  warn.push({lvl:"hinweis", t:"Noch nicht erprobt: Diese YIN-Stunde ist ein Entwurf aus bestehenden Bausteinen. Reihenfolge und Haltezeiten sind im Unterricht nicht geprüft. Neu geschriebene Übergangs- und Ausstiegssätze sind ebenfalls Entwurf.", reg:[]});
+  if(ch.qi) warn.push({lvl:"hinweis", t:"Qi kurz als Einstieg: Die Überleitung zum Boden ist neu geschrieben und noch nicht erprobt.", reg:[]});
+  if(maxHold>180) warn.push({lvl:"hinweis", t:"Deep Yin: Einzelne ruhige, gut unterstützte Haltungen (Caterpillar, Reclined Butterfly) werden bis zu vier Minuten gehalten. Der Einstiegstext nennt dann „bis zu vier Minuten“.", reg:[]});
   if(focusShort) warn.push({lvl:"hinweis", t:"Schwerpunkt: Der Baustein-Pool bietet für diese Einstellungen nicht genug Haltungen mit diesem Schwerpunkt. Die Stunde enthält davon alle verfügbaren.", reg:[]});
-  const poseNames = best.ids.map(id=>YIN_POSES[id].name);
-  const j = { label:"Generator · Yin Flow", theme:"Bewegen, um still zu werden.", color:y2.color,
-    memory:["ANKOMMEN"].concat(best.ids.map(id=>YIN_POSES[id].name.toUpperCase()),["SAVASANA"]),
-    phases:allPh,
-    cards:[...(src.cards||[]).filter(c=>opener.phases.includes(c.phase) && (+c.time.split(":")[0])*60 < opener.end), ...cards, ...(y2.cards||[]).filter(c=>c.phase==="SAVASANA")],
-    generated:{kind:"yin", at:new Date().toISOString(), opener:openerKey, openerName:opener.label, poses:best.ids, poseNames, holds:best.sol.map(o=>o.d), strategy:(opt.opener && opt.opener!=="random") ? "manuell" : strat, warnings:warn.map(x=>x.lvl+": "+x.t)} };
-  const pl0 = PLAYLISTS[opener.src] || PLAYLISTS.yinflow2;
-  let pl = pl0 ? genClone(pl0) : null;
-  if(pl && Array.isArray(pl.groups)){   // nur Gruppen zu Phasen, die in dieser Stunde vorkommen
-    const names = new Set(allPh.map(p=>p.name));
-    pl.groups = pl.groups.filter(g=>String(g.phase).split("&").map(s=>s.trim()).some(n=>names.has(n)));
-  }
+  const order = {ungeeignet:0, "erhöht":1, hinweis:2}; warn.sort((a,b)=>order[a.lvl]-order[b.lvl]);
+  const poseNames = P.map(id=>YIN_P[id].name);
+  const j = { label:"Generator · "+ch.name, theme:"Bewegen, um still zu werden.", color:y2.color,
+    memory:["ANKOMMEN"].concat(P.map(id=>YIN_P[id].name.toUpperCase()),["SAVASANA"]), phases:allPh,
+    cards:[...preCards, ...built.cards, ...tailCards],
+    generated:{kind:"yin", at:new Date().toISOString(), char:chKey, charName:ch.name, plan:items, poseNames, strategy:(opt.char && opt.char!=="random" && opt.char!=="auto") ? "manuell" : strat, warnings:warn.map(x=>x.lvl+": "+x.t)} };
+  const pl0 = PLAYLISTS[ch.pl] || PLAYLISTS.yinflow2; let pl = pl0 ? genClone(pl0) : null;
+  if(pl && Array.isArray(pl.groups)){ const names = new Set(allPh.map(p=>p.name)); pl.groups = pl.groups.filter(g=>String(g.phase).split("&").map(s=>s.trim()).some(n=>names.has(n))); }
   const total = genSum(j);
-  return { kind:"yin", journey:j, playlist:pl, total, lastToken:best.ids, why, warn,
-    summary:[["Einstieg",opener.label],["Warum",why.join(" ")],["Posen",poseNames.join(" · ")],["Yin-Teil",genClock(yinEnd-yinStart)],["Planzeit",genClock(total)]] };
+  if(modsUsed.length) why.push("Module: "+modsUsed.map(m=>m.name+" ("+m.lab+")").join(", ")+".");
+  return { kind:"yin", journey:j, playlist:pl, total, lastToken:P, why, warn,
+    summary:[["Charakter",ch.name],["Warum",why.join(" ")],["Haltungen",poseNames.join(" · ")],["Haltungsphase",genClock(ch.end-ch.start)],["Planzeit",genClock(total)]] };
+}
+// Wiederholung einer bestehenden Klasse aus der Historie, unverändert.
+function yinOriginal(labKey, why){
+  const j = genClone(DATA[labKey]); j.generated = {kind:"yin", at:new Date().toISOString(), original:true, lab:labKey, labName:YIN_CLASSES[labKey], strategy:"vertiefung", warnings:[]};
+  return {kind:"yin", original:true, journey:j, playlist:PLAYLISTS[labKey]?genClone(PLAYLISTS[labKey]):null, total:3600, lastToken:[], why,
+    warn:[{lvl:"hinweis", t:"Bestehende Klasse, unverändert wiederholt. Kein Entwurf.", reg:[]}],
+    summary:[["Klasse",YIN_CLASSES[labKey]],["Warum",why.join(" ")],["Planzeit","60:00"]]};
 }
 
 /* ---------- Speichern, Laden ---------- */
@@ -27705,13 +27868,13 @@ function genPersist(key, res, label){
 }
 function genLoadAll(){ const s = genStore(); Object.keys(s).forEach(k => { if(s[k] && s[k].journey && s[k].journey.phases){ DATA[k] = s[k].journey; if(s[k].playlist) PLAYLISTS[k] = s[k].playlist; } }); }
 genLoadAll();
-const genUi = { opt:{athletik:{lab:"random",strategy:"zufall",mixSg:false,load:"normal",core:"auto",flow:"auto",tail:"auto",release:"auto"}, yin:{opener:"random",strategy:"zufall",focus:"all",intensity:"normal"}}, res:{athletik:null, yin:null}, msg:"", date:null, confirm:null };
+const genUi = { opt:{athletik:{lab:"random",strategy:"zufall",mixSg:false,load:"normal",core:"auto",flow:"auto",tail:"auto",release:"auto"}, yin:{char:"auto",strategy:"zufall",focus:"all",intensity:"normal"}}, res:{athletik:null, yin:null}, msg:"", date:null, confirm:null };
 // Speichert den aktuellen Wurf einmalig als eigene Klasse und liefert deren Schlüssel.
 function genSaveHour(kind, r){
   const s = genStore(); if(r.savedKey && s[r.savedKey]) return r.savedKey;
   const t = new Date(), stamp = t.toLocaleDateString("de-DE",{day:"numeric",month:"numeric"})+" "+t.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
   const key = "gen"+kind.slice(0,3)+t.getTime();
-  if(!genPersist(key, genClone(r), (kind==="athletik" ? "Athletik · "+r.summary[0][1] : "Yin Flow")+" · "+stamp)) return null;
+  if(!genPersist(key, genClone(r), (kind==="athletik" ? "Athletik · "+r.summary[0][1] : (r.original ? r.summary[0][1] : r.journey.generated.charName))+" · "+stamp)) return null;
   r.savedKey = key; return key;
 }
 function genState(r){
@@ -27729,7 +27892,7 @@ function genRender(){
       '<p class="wkw-note">'+wkEsc(genState(r))+'</p>'+warn+det+
       '<div class="wkw-actions"><button data-gen-open="'+kind+'">Öffnen</button><button data-gen-save="'+kind+'">Als Klasse speichern</button></div>'+taught+'</div>';
   };
-  const histHtml = kind => { const hist = genTaught(kind).slice(0,5); return hist.length ? '<p class="wkw-note"><b>Zuletzt unterrichtet</b><br>'+hist.map(e=>wkEsc([genDe(e.taught), e.labName, e.coreName, e.flowName, e.openerName].filter(Boolean).join(" · ")+(e.load?" · Belastung "+e.load:""))+' <button data-gen-untaught="'+wkEsc(e.key)+'">Zurücknehmen</button>').join("<br>")+'</p>' : ""; };
+  const histHtml = kind => { const hist = genTaught(kind).slice(0,5); return hist.length ? '<p class="wkw-note"><b>Zuletzt unterrichtet</b><br>'+hist.map(e=>wkEsc([genDe(e.taught), e.labName, e.coreName, e.flowName, e.charName].filter(Boolean).join(" · ")+(e.load?" · Belastung "+e.load:""))+(kind==="yin"?' <button data-gen-repeat="'+wkEsc(e.key)+'">Wiederholen</button>':"")+' <button data-gen-untaught="'+wkEsc(e.key)+'">Zurücknehmen</button>').join("<br>")+'</p>' : ""; };
   const card = (kind,title,controls,extra) => {
     const r = genUi.res[kind];
     return '<div class="wkw-panel"><h4 class="wkw-h">'+title+'</h4>'+controls+
@@ -27747,10 +27910,10 @@ function genRender(){
       '<label>Release'+sel("athletik.release",o.athletik.release,[["auto","Automatisch"],["existing","Bestehendes Release des Labs"],...Object.entries(GEN_RELEASES).map(([k,v])=>[k,v.name])])+'</label>'+
       '<label>Sonnengruß A/B'+sel("athletik.mixSg",String(o.athletik.mixSg),[["false","Passend zum Lab"],["true","Aus einer anderen Stunde mischen"]])+'</label>', histHtml("athletik"))+
     card("yin","Yin Flow (18 Uhr)",
-      '<label>Einstieg'+sel("yin.opener",o.yin.opener,[["random","Automatisch (nach Auswahl)"],...Object.entries(YIN_OPENERS).map(([k,v])=>[k,v.label])])+'</label>'+
-      '<label>Auswahl (bei Einstieg „Automatisch“)'+sel("yin.strategy",o.yin.strategy,[["zufall","Zufall, nicht der zuletzt unterrichtete Einstieg"],["rotation","Rotation: am längsten nicht unterrichtet"],["vertiefung","Vertiefung: letzte unterrichtete Stunde wiederholen"]])+'</label>'+
+      '<label>Stundencharakter'+sel("yin.char",o.yin.char,[["auto","Automatisch (nach Auswahl)"],...Object.entries(YIN_CHARS).map(([k,v])=>[k,v.name])])+'</label>'+
+      '<label>Auswahl (bei Charakter „Automatisch“)'+sel("yin.strategy",o.yin.strategy,[["zufall","Zufall, nicht der zuletzt unterrichtete Charakter"],["rotation","Rotation: am längsten nicht unterrichtet"],["vertiefung","Vertiefung: letzte unterrichtete Stunde wiederholen (auch bestehende Klasse)"]])+'</label>'+
       '<label>Schwerpunkt'+sel("yin.focus",o.yin.focus,[["all","Ganzer Körper"],["hueft","Hüfte"],["ruecken","Rücken und Wirbelsäule"],["schulter","Schulter und Seite"]])+'</label>'+
-      '<label>Intensität'+sel("yin.intensity",o.yin.intensity,[["normal","Normal"],["sanft","Sanft (ohne Frog, Deer, Dragon)"]])+'</label>', histHtml("yin"))+
+      '<label>Intensität'+sel("yin.intensity",o.yin.intensity,[["normal","Normal"],["sanft","Sanft (ohne intensive, kniebelastende und aktive Haltungen)"]])+'</label>', histHtml("yin"))+
     (genUi.msg?'<p class="wkw-note" role="status">'+wkEsc(genUi.msg)+'</p>':"");
 }
 function genBind(wrap, redraw){
@@ -27767,6 +27930,9 @@ function genBind(wrap, redraw){
         if(r.total!==3600) throw new Error("Planzeit "+genClock(r.total)+" statt 60:00. Bitte neu würfeln.");
         genUi.res[d.genDo] = r; if(d.genDo==="yin") genSetLast("yin", r.lastToken); genUi.msg = "";
         genPersist(d.genDo==="athletik"?"genathletik":"genyin", r); redraw();   // nur der Entwurfsplatz wird überschrieben, nie eine gespeicherte oder unterrichtete Stunde
+      } else if(d.genRepeat){
+        const r = genYin({...genUi.opt.yin, repeatKey:d.genRepeat});
+        genUi.res.yin = r; genSetLast("yin", r.lastToken); genUi.msg = ""; genPersist("genyin", r); redraw();
       } else if(d.genOpen){
         switchJourney(d.genOpen==="athletik"?"genathletik":"genyin"); render(); window.scrollTo(0,0);
       } else if(d.genSave){
@@ -27776,7 +27942,8 @@ function genBind(wrap, redraw){
         const kind = d.genTaught, r = genUi.res[kind], key = genSaveHour(kind, r), g = r.journey.generated;
         if(!key) throw new Error("Speichern fehlgeschlagen.");
         const h = genHist().filter(x=>x.key!==key);
-        if(kind==="yin") h.push({key, kind:"yin", lab:"yingen", labName:"Yin Flow (generiert)", opener:g.opener, openerName:g.openerName, poses:g.poses, poseNames:g.poseNames, holds:g.holds, taught:genUi.date||genToday(), at:g.at});
+        if(kind==="yin" && g.original) h.push({key, kind:"yin", lab:g.lab, labName:g.labName, src:"original", taught:genUi.date||genToday(), at:g.at});
+        else if(kind==="yin") h.push({key, kind:"yin", lab:"yingen", labName:g.charName+" (generiert)", char:g.char, charName:g.charName, plan:g.plan, poseNames:g.poseNames, taught:genUi.date||genToday(), at:g.at});
         else h.push({key, lab:g.lab, labName:g.labName, core:g.core, coreName:g.coreName, sg:g.sg, sgMixed:!!g.sgMixed, flow:g.flow, flowName:g.flowName, release:g.release, releaseName:g.releaseName, taught:genUi.date||genToday(), at:g.at});
         genUi.msg = genHistSave(h) ? "Als unterrichtet markiert und gespeichert." : "Speichern fehlgeschlagen."; redraw();
       } else if(d.genUntaught){
@@ -27796,7 +27963,7 @@ const genKindName = k => k==="yin" ? "YIN" : "Athletik";
 function genFbView(){
   const h = genTaughtAll().filter(e=>genFb.filter==="alle" || genKind(e)===genFb.filter);
   const sub = e => genKind(e)==="yin"
-    ? (e.poseNames && e.poseNames.length ? [e.openerName, e.poseNames.join(", ")].filter(Boolean).join(" · ") : "Bestehende Klasse, von dir eingetragen")
+    ? (e.poseNames && e.poseNames.length ? e.poseNames.join(", ") : "Bestehende Klasse")
     : ([e.coreName, e.flowName, e.releaseName, e.sg ? e.sg.replace(/\s*·.*$/,"") : ""].filter(Boolean).join(" · ") || "Von dir nachgetragen");
   const items = h.map(e=>'<div class="wkw-panel"><strong>'+wkEsc(genDe(e.taught)+" · "+e.labName)+'</strong> <span class="wkw-tag">'+genKindName(genKind(e))+'</span>'+
     '<p class="wkw-note">'+wkEsc(sub(e))+'</p>'+
