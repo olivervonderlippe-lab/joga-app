@@ -26705,14 +26705,55 @@ const GEN_LABS = [
 // Modulbibliothek: Eigenschaften je Lab. Belastung 1 (gering) bis 5 (hoch) ist meine qualitative Einschätzung, kein validierter Messwert.
 // Voraussetzungen und Hinweise sind allgemeine Planungshinweise, keine medizinische Beratung.
 const GEN_META = {
-  athletikpincha3:{schulter:5,hand:1,core:4,bein:1,mob:3,tech:5,material:"Wand",umkehr:true,voraus:"Schulterbeweglichkeit, Unterarmstütz, Wandübung",kontra:"Schulter- oder Nackenbeschwerden, Bluthochdruck, Augeninnendruck",ausstieg:"Füße einzeln zurück zum Boden",status:"auf unterrichteter Pincha-2-Stunde aufgebaut, Pincha 3 noch nicht erprobt"},
-  athletikhandstand:{schulter:5,hand:5,core:4,bein:1,mob:3,tech:5,material:"Wand",umkehr:true,voraus:"belastbare Handgelenke, Wall-Walk-Grundlagen, Einweisung für den Kick-up",kontra:"Handgelenks- oder Schulterbeschwerden, Bluthochdruck, Augeninnendruck",ausstieg:"Beine einzeln absetzen",status:"Entwurf, noch nicht erprobt"},
-  athletikcrow:{schulter:3,hand:4,core:4,bein:2,mob:3,tech:4,material:"keins",umkehr:true,voraus:"belastbare Handgelenke, Hocke möglich",kontra:"Handgelenksbeschwerden, bei Tripod Nacken- und Blutdruckthemen",ausstieg:"Füße absetzen",status:"Entwurf, noch nicht erprobt"},
-  athletikkopfstand:{schulter:4,hand:2,core:3,bein:1,mob:2,tech:4,material:"Wand",umkehr:true,voraus:"Schulterkraft, beschwerdefreier Nacken, Einweisung",kontra:"Nackenbeschwerden, Bluthochdruck, Augeninnendruck, Schwangerschaft",ausstieg:"kontrolliert ablegen, Kind",status:"Entwurf, noch nicht von einer erfahrenen Lehrperson geprüft"},
-  athletikcompression:{schulter:3,hand:3,core:5,bein:2,mob:4,tech:4,material:"Blöcke",umkehr:false,voraus:"Bauch- und Hüftbeugerkraft, Pike-Beweglichkeit",kontra:"akute Rücken-, Hüft- oder Handgelenksbeschwerden",ausstieg:"Füße absetzen",status:"Entwurf, noch nicht erprobt"},
-  athletikbackbend:{schulter:4,hand:3,core:2,bein:3,mob:5,tech:4,material:"Block",umkehr:false,voraus:"Schulter- und Brustwirbelsäulen-Mobilität, beschwerdefreie Handgelenke für den Wheel",kontra:"Rückenbeschwerden (z. B. Bandscheibe), Nacken- oder Handgelenksbeschwerden, Schwangerschaft bei Bauchlage",ausstieg:"Kinn zur Brust, Knie beugen, Wirbel für Wirbel ablegen",status:"Entwurf, noch nicht erprobt, Wheel-Teil von erfahrener Lehrperson prüfen lassen"},
-  athletikdeepsquat:{schulter:1,hand:1,core:2,bein:4,mob:4,tech:3,material:"Blöcke, Wand oder Stuhl",umkehr:false,voraus:"beschwerdefreie Knie und Sprunggelenke",kontra:"Knie-, Sprunggelenks- oder Leistenbeschwerden",ausstieg:"Level wechseln, zurück in die Hocke oder in den Stand",status:"Entwurf, noch nicht erprobt"}
+  athletikpincha3:{coreRules:{prefer:["crossbody"],avoid:["lateral"]},schulter:5,hand:1,core:4,bein:1,mob:3,tech:5,material:"Wand",umkehr:true,voraus:"Schulterbeweglichkeit, Unterarmstütz, Wandübung",kontra:"Schulter- oder Nackenbeschwerden, Bluthochdruck, Augeninnendruck",ausstieg:"Füße einzeln zurück zum Boden",status:"auf unterrichteter Pincha-2-Stunde aufgebaut, Pincha 3 noch nicht erprobt"},
+  athletikhandstand:{coreRules:{prefer:["pilates"],avoid:["lateral"]},schulter:5,hand:5,core:4,bein:1,mob:3,tech:5,material:"Wand",umkehr:true,voraus:"belastbare Handgelenke, Wall-Walk-Grundlagen, Einweisung für den Kick-up",kontra:"Handgelenks- oder Schulterbeschwerden, Bluthochdruck, Augeninnendruck",ausstieg:"Beine einzeln absetzen",status:"Entwurf, noch nicht erprobt"},
+  athletikcrow:{coreRules:{prefer:["pilates", "dynamic"],avoid:["lateral"]},schulter:3,hand:4,core:4,bein:2,mob:3,tech:4,material:"keins",umkehr:true,voraus:"belastbare Handgelenke, Hocke möglich",kontra:"Handgelenksbeschwerden, bei Tripod Nacken- und Blutdruckthemen",ausstieg:"Füße absetzen",status:"Entwurf, noch nicht erprobt"},
+  athletikkopfstand:{coreRules:{prefer:["crossbody", "pilates"],avoid:["dynamic"]},schulter:4,hand:2,core:3,bein:1,mob:2,tech:4,material:"Wand",umkehr:true,voraus:"Schulterkraft, beschwerdefreier Nacken, Einweisung",kontra:"Nackenbeschwerden, Bluthochdruck, Augeninnendruck, Schwangerschaft",ausstieg:"kontrolliert ablegen, Kind",status:"Entwurf, noch nicht von einer erfahrenen Lehrperson geprüft"},
+  athletikcompression:{coreRules:{prefer:["crossbody", "posterior"],avoid:["compression", "dynamic"]},schulter:3,hand:3,core:5,bein:2,mob:4,tech:4,material:"Blöcke",umkehr:false,voraus:"Bauch- und Hüftbeugerkraft, Pike-Beweglichkeit",kontra:"akute Rücken-, Hüft- oder Handgelenksbeschwerden",ausstieg:"Füße absetzen",status:"Entwurf, noch nicht erprobt"},
+  athletikbackbend:{coreRules:{prefer:["pilates"],avoid:["posterior"]},schulter:4,hand:3,core:2,bein:3,mob:5,tech:4,material:"Block",umkehr:false,voraus:"Schulter- und Brustwirbelsäulen-Mobilität, beschwerdefreie Handgelenke für den Wheel",kontra:"Rückenbeschwerden (z. B. Bandscheibe), Nacken- oder Handgelenksbeschwerden, Schwangerschaft bei Bauchlage",ausstieg:"Kinn zur Brust, Knie beugen, Wirbel für Wirbel ablegen",status:"Entwurf, noch nicht erprobt, Wheel-Teil von erfahrener Lehrperson prüfen lassen"},
+  athletikdeepsquat:{coreRules:{prefer:["compression"],avoid:["posterior"]},schulter:1,hand:1,core:2,bein:4,mob:4,tech:3,material:"Blöcke, Wand oder Stuhl",umkehr:false,voraus:"beschwerdefreie Knie und Sprunggelenke",kontra:"Knie-, Sprunggelenks- oder Leistenbeschwerden",ausstieg:"Level wechseln, zurück in die Hocke oder in den Stand",status:"Entwurf, noch nicht erprobt"}
 };
+// Core-Module: je 4:00, drei Blöcke. Compression ist der bestehende Core aus Pincha 3. Texte sind Entwürfe, noch nicht erprobt.
+const gcue = a => "<div class='cue'>" + a.map(c => "„" + c + "“").join("<br>") + "</div>";
+const GEN_CORES = {
+  compression: {name:"Compression", focus:"Hüftflexion und vordere Rumpfkette", existing:true},
+  pilates: {name:"Pilates Core", focus:"Rumpfkontrolle und Atemkoordination", blocks:[
+    {t:"Hundred", d:90, desc:"Rückenlage, Kopf und Schultern leicht heben, Beine in Tischposition. Die Arme pumpen klein neben dem Körper, fünf Atemzüge ein, fünf aus, zwei Durchgänge. <span class='tag ground'>GROUND</span> Kopf bleibt am Boden.",
+      cue:["Rückenlage, Beine in Tischposition. Kopf und Schultern leicht heben, Blick zu den Oberschenkeln.","Arme pumpen klein neben dem Körper. Fünf Atemzüge ein, fünf aus.","Der untere Rücken bleibt am Boden. Wenn der Nacken müde wird: Kopf ablegen."]},
+    {t:"Single Leg Stretch", d:90, desc:"Rückenlage, Kopf und Schultern leicht heben. Ein Knie zur Brust, das andere Bein lang nach vorn, Seitenwechsel ruhig, etwa acht Wiederholungen je Seite. <span class='tag ground'>GROUND</span> Kopf bleibt am Boden.",
+      cue:["Ein Knie zur Brust, das andere Bein lang nach vorn, nicht tiefer, als der Rücken am Boden bleibt.","Seitenwechsel ruhig, im eigenen Atem.","Der Oberkörper bleibt ruhig, die Beine arbeiten."]},
+    {t:"Double Leg Stretch", d:60, desc:"Rückenlage, Knie zur Brust. Arme und Beine gleichzeitig lang nach vorn und oben, in einem großen Kreis zurück zu den Knien. Sechs Wiederholungen. <span class='tag ground'>GROUND</span> Beine höher halten.",
+      cue:["Knie zur Brust. Arme und Beine gemeinsam lang nach außen.","In einem großen Kreis zurück zu den Knien. Der Rücken bleibt am Boden.","Beine höher, wenn der untere Rücken abhebt."]}]},
+  lateral: {name:"Lateral Core", focus:"seitliche Rumpfkraft", blocks:[
+    {t:"Side Plank", d:90, desc:"Seitstütz auf Unterarm oder Hand, je Seite zwei Mal 20 Sekunden, dazwischen Pause. <span class='tag ground'>GROUND</span> Unteres Knie bleibt am Boden.",
+      cue:["Seitstütz, Ellbogen unter der Schulter. Hüfte hoch, eine Linie vom Kopf bis zu den Füßen.","Zwanzig Sekunden, ablegen, zweiter Durchgang, dann die andere Seite.","Unteres Knie darf am Boden bleiben."]},
+    {t:"Hip Dips", d:90, desc:"Seitstütz auf dem Unterarm. Hüfte langsam Richtung Boden senken und wieder heben, 8 Mal je Seite. <span class='tag ground'>GROUND</span> Unteres Knie bleibt am Boden.",
+      cue:["Seitstütz auf dem Unterarm. Hüfte langsam zum Boden senken, wieder heben.","Acht Mal, dann die andere Seite.","Nicht absinken lassen, die Schulter bleibt aktiv."]},
+    {t:"Side Plank Rotation", d:60, desc:"Seitstütz, oberen Arm lang nach oben, dann unter dem Körper hindurchführen und zurück öffnen, 5 Mal je Seite. <span class='tag ground'>GROUND</span> Unteres Knie bleibt am Boden.",
+      cue:["Seitstütz, oberer Arm lang nach oben.","Arm unter dem Körper hindurch, Blick folgt. Dann wieder öffnen.","Fünf Mal je Seite, ruhig im Atem."]}]},
+  crossbody: {name:"Cross Body", focus:"diagonale Stabilität und Koordination", blocks:[
+    {t:"Dead Bug", d:90, desc:"Rückenlage, Arme nach oben, Knie über den Hüften. Gegenüberliegenden Arm und Bein langsam ausstrecken, zurück, wechseln. 8 Wiederholungen je Seite. <span class='tag ground'>GROUND</span> Nur die Beine bewegen.",
+      cue:["Rückenlage, Arme nach oben, Knie über den Hüften.","Rechter Arm und linkes Bein lang, zurück, wechseln.","Der untere Rücken bleibt am Boden. Lieber kleiner und sauber."]},
+    {t:"Bird Dog", d:90, desc:"Vierfüßler. Gegenüberliegenden Arm und Bein lang ausstrecken, kurz halten, zurück, wechseln. 6 Wiederholungen je Seite. <span class='tag ground'>GROUND</span> Nur das Bein heben.",
+      cue:["Vierfüßler. Rechter Arm und linkes Bein lang.","Becken ruhig, kein Schaukeln.","Kurz halten, zurück, wechseln."]},
+    {t:"Cross Crawl", d:60, desc:"Vierfüßler, Knie knapp über dem Boden. Langsam im Kreuzgang bewegen, Hand und gegenüberliegendes Knie im Wechsel, etwa zehn Schritte. <span class='tag ground'>GROUND</span> Knie bleiben am Boden.",
+      cue:["Vierfüßler, die Knie schweben knapp über dem Boden.","Rechte Hand und linkes Knie bewegen gemeinsam, dann wechseln.","Langsam, der Rücken bleibt ruhig."]}]},
+  posterior: {name:"Posterior Core", focus:"hintere Muskelkette", blocks:[
+    {t:"Swimming", d:90, desc:"Bauchlage, Arme lang nach vorn, Brustbein und Beine leicht heben. Arme und Beine im Wechsel schnell auf und ab bewegen, 20 Sekunden, Pause, zwei Mal. <span class='tag ground'>GROUND</span> Nur Arme oder nur Beine.",
+      cue:["Bauchlage, Arme lang nach vorn. Brustbein und Beine leicht heben, der Nacken bleibt lang.","Arme und Beine im Wechsel auf und ab. Zwanzig Sekunden.","Ablegen, atmen, noch einmal."]},
+    {t:"Prone Leg Lifts", d:90, desc:"Bauchlage, Stirn auf den Händen. Ein Bein lang heben und ablegen, 8 Mal je Seite, dann beide Beine zusammen 5 Mal. <span class='tag ground'>GROUND</span> Nur ein Bein, weniger hoch.",
+      cue:["Bauchlage, Stirn auf den Händen. Ein Bein lang nach hinten heben.","Hüfte bleibt am Boden. Acht Mal je Seite.","Dann beide Beine zusammen, fünf Mal."]},
+    {t:"Bridge March", d:60, desc:"Rückenlage, Bridge, Becken bleibt gehoben. Abwechselnd ein Knie Richtung Brust heben und ablegen, 8 Mal je Seite. <span class='tag ground'>GROUND</span> Becken tiefer halten.",
+      cue:["Bridge, Becken bleibt oben.","Ein Knie Richtung Brust, ablegen, wechseln.","Das Becken kippt nicht. Wenn es wackelt: tiefer gehen."]}]},
+  dynamic: {name:"Dynamic Core", focus:"dynamische Körperspannung", blocks:[
+    {t:"Reverse Crunch", d:90, desc:"Rückenlage, Knie über den Hüften. Becken langsam vom Boden rollen und kontrolliert wieder ablegen, 10 Wiederholungen. <span class='tag ground'>GROUND</span> Kleine Bewegung.",
+      cue:["Rückenlage, Knie über den Hüften.","Becken langsam vom Boden rollen, kontrolliert ablegen.","Zehn Mal, ohne Schwung."]},
+    {t:"Hollow Rocks", d:90, desc:"Hollow Body Position, dann kleine Wiegebewegung vor und zurück, 10 Wiederholungen, Pause, noch einmal. <span class='tag ground'>GROUND</span> Knie gebeugt, Arme neben dem Körper.",
+      cue:["Rückenlage, Hollow Position. Der untere Rücken bleibt am Boden.","Kleine Wiegebewegung vor und zurück, zehn Mal.","Wenn der Rücken abhebt: Knie beugen. Nacken bleibt lang."]},
+    {t:"Knee Tucks", d:60, desc:"Sitz auf dem Boden, Hände hinter dem Körper, Beine lang und leicht angehoben. Knie kontrolliert zur Brust ziehen und wieder strecken, 8 Mal. <span class='tag ground'>GROUND</span> Füße bleiben am Boden.",
+      cue:["Sitz, Hände hinter dem Körper, Beine leicht angehoben.","Knie kontrolliert zur Brust ziehen, wieder strecken.","Acht Mal, Brustbein bleibt offen."]}]}
+};
+
 const GEN_LOAD = {schulter:["Schultern schonen (Schulterbelastung höchstens 3)", m=>m.schulter<=3], hand:["Handgelenke schonen (Handgelenksbelastung höchstens 2)", m=>m.hand<=2]};
 const GEN_SG_SLOT = 4;          // Sonnengruß-Block im HEAT, in allen Athletik-Klassen 3:00 lang
 const genClock = n => Math.floor(n/60)+":"+String(n%60).padStart(2,"0");
@@ -26746,6 +26787,20 @@ function genAthletik(opt){
       heat.blocks[0] = genClone(pick[1]); sgNote = pick[1].title.replace(/\s*·.*$/,"") + " (aus " + GEN_LABS.find(l=>l[0]===pick[0])[1] + ")";
     }
   }
+  // Core passend zum Lab: bevorzugte Module häufiger, ungeeignete nie bei „Auto“.
+  const cm = GEN_META[labKey].coreRules, cids = Object.keys(GEN_CORES);
+  let coreId = opt.core;
+  if(!coreId || coreId==="auto"){
+    const lastCore = genLast().core, bag = [];
+    cids.filter(c=>!cm.avoid.includes(c) && c!==lastCore).forEach(c=>{ for(let n=0;n<(cm.prefer.includes(c)?3:1);n++) bag.push(c); });
+    coreId = genPick(bag.length ? bag : cids.filter(c=>!cm.avoid.includes(c)));
+  }
+  const coreDef = GEN_CORES[coreId];
+  if(!coreDef.existing){
+    const cp = j.phases.find(p=>p.name==="CORE"); let at = cp.start;
+    cp.blocks = coreDef.blocks.map(x=>{ const b = {time:genClock(at), title:x.t+" · "+genClock(x.d), body:x.desc+gcue(x.cue)}; at += x.d; return b; });
+  }
+  genSetLast("core", coreId);
   const stamp = new Date();
   j.label = "Generator · Athletik · " + labName;
   j.theme = "Aus deinen Bausteinen zusammengesetzt.";
@@ -26754,7 +26809,7 @@ function genAthletik(opt){
   const m = GEN_META[labKey];
   const total = genSum(j);
   return { kind:"athletik", journey:j, playlist, total, lastToken:labKey,
-    summary:[["Lab",labName],["Sonnengruß A/B",sgNote],["Heimübung","im Lab enthalten"],["Planzeit",genClock(total)],
+    summary:[["Lab",labName],["Sonnengruß A/B",sgNote],["Heimübung","im Lab enthalten"],["Core",coreDef.name+" · "+coreDef.focus+(cm.avoid.includes(coreId)?" (für dieses Lab weniger geeignet)":"")],["Planzeit",genClock(total)],
       ["Belastung (eigene Einschätzung, 1 bis 5)","Schulter "+m.schulter+" · Handgelenk "+m.hand+" · Core "+m.core+" · Bein "+m.bein+" · Mobilität "+m.mob+" · Technik "+m.tech],
       ["Material", m.material+(m.umkehr?" · Umkehrhaltung":"")],["Voraussetzung",m.voraus],["Nicht geeignet bei",m.kontra],["Sicherer Ausstieg",m.ausstieg],["Status",m.status]
     ].concat(loadOk(labKey) ? [] : [["Hinweis","Dieses Lab passt nicht zum gewählten Belastungsfilter."]]) };
@@ -26863,7 +26918,7 @@ function genPersist(key, res, label){
 }
 function genLoadAll(){ const s = genStore(); Object.keys(s).forEach(k => { if(s[k] && s[k].journey && s[k].journey.phases){ DATA[k] = s[k].journey; if(s[k].playlist) PLAYLISTS[k] = s[k].playlist; } }); }
 genLoadAll();
-const genUi = { opt:{athletik:{lab:"random",mixSg:false,load:"normal"}, yin:{opener:"random",focus:"all",intensity:"normal"}}, res:{athletik:null, yin:null}, msg:"" };
+const genUi = { opt:{athletik:{lab:"random",mixSg:false,load:"normal",core:"auto"}, yin:{opener:"random",focus:"all",intensity:"normal"}}, res:{athletik:null, yin:null}, msg:"" };
 function genRender(){
   const o = genUi.opt, sel = (id,v,items) => '<select data-gen-opt="'+id+'">'+items.map(([k,l])=>'<option value="'+k+'" '+(k===v?"selected":"")+'>'+wkEsc(l)+'</option>').join("")+'</select>';
   const card = (kind,title,controls) => {
@@ -26877,6 +26932,7 @@ function genRender(){
     card("athletik","Athletik (7 Uhr)",
       '<label>Lab'+sel("athletik.lab",o.athletik.lab,[["random","Zufällig, nicht wie zuletzt"],...GEN_LABS.map(l=>[l[0],l[1]])])+'</label>'+
       '<label>Belastung'+sel("athletik.load",o.athletik.load,[["normal","Keine Einschränkung"],...Object.entries(GEN_LOAD).map(([k,v])=>[k,v[0]])])+'</label>'+
+      '<label>Core'+sel("athletik.core",o.athletik.core,[["auto","Passend zum Lab"],...Object.entries(GEN_CORES).map(([k,v])=>[k,v.name])])+'</label>'+
       '<label>Sonnengruß A/B'+sel("athletik.mixSg",String(o.athletik.mixSg),[["false","Passend zum Lab"],["true","Aus einer anderen Stunde mischen"]])+'</label>')+
     card("yin","Yin Flow (18 Uhr)",
       '<label>Einstieg'+sel("yin.opener",o.yin.opener,[["random","Zufällig"],...Object.entries(YIN_OPENERS).map(([k,v])=>[k,v.label])])+'</label>'+
