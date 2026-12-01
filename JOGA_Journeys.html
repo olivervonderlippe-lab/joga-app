@@ -27300,7 +27300,9 @@ function genHist(){ try { const h = JSON.parse(localStorage.getItem(GEN_HIST)||"
 function genHistSave(h){ try { localStorage.setItem(GEN_HIST, JSON.stringify(h)); return true; } catch(e){ return false; } }
 const genToday = () => { const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
 const genDe = iso => iso.split("-").reverse().join(".");
-const genTaught = () => genHist().filter(e=>e && e.taught && e.lab).sort((a,b)=>b.taught.localeCompare(a.taught));
+const genKind = e => e.kind || "athletik";   // Einträge ohne Feld stammen aus älteren Sicherungen und sind Athletik
+const genTaughtAll = () => genHist().filter(e=>e && e.taught && e.lab).sort((a,b)=>b.taught.localeCompare(a.taught));
+const genTaught = kind => genTaughtAll().filter(e=>genKind(e)===(kind||"athletik"));
 const genDaysAgo = iso => Math.max(0, Math.floor((Date.now() - new Date(iso+"T12:00:00").getTime())/864e5));
 
 // Core-Module: Stütz- und Rumpfanspruch (1 bis 5), meine qualitative Einschätzung, kein Messwert.
@@ -27594,17 +27596,50 @@ function yinSolve(ids, target){
     for(const o of genShuffle(opts[i])){ if(sum+o.total>target) continue; acc.push(o); rec(i+1,acc,sum+o.total); acc.pop(); } })(0,[],0);
   return res.length ? genPick(res) : null;
 }
+const YIN_CLASSES = {yin:"Yin", qigongyin:"QIJIN", yinsoftflow:"Yin-Soft Flow", yinflow2:"Yin Flow 2", yinenergy:"Yin Energy"};
+const YIN_QIKURZ_DAND = "Aus dem Stand langsam zum Boden kommen und hinsetzen. Beine lang ausgestreckt, Hände neben dem Becken, Rücken lang aufgerichtet.<div class='cue'>„Das war der aktive Teil. Kommt langsam zum Boden und setzt euch hin, Beine lang ausgestreckt.“<br>„Hände neben das Becken, Rücken lang. Kurz ankommen – von hier an wird es still.“</div>";
+// Stellt aus gespeicherten Haltezeiten (je Haltung eine Dauer) eine Lösung wieder her. Null, wenn die Summe nicht passt.
+function yinRebuild(ids, ds, target){
+  if(!Array.isArray(ds) || ds.length!==ids.length) return null;
+  const sol = ids.map((id,i)=>{ const p = YIN_POSES[id]; if(!p) return null;
+    return p.fixed ? {d:120, total:240, holds:[120,60,60]} : {d:ds[i], total:ds[i]*p.parts.length, holds:p.parts.map(()=>ds[i])}; });
+  if(sol.includes(null) || sol.reduce((a,o)=>a+o.total,0)!==target || sol.some(o=>!(o.d>0))) return null;
+  return sol;
+}
 function genYin(opt){
-  const opener = YIN_OPENERS[opt.opener==="random"||!opt.opener ? genPick(Object.keys(YIN_OPENERS)) : opt.opener];
-  const openerKey = Object.keys(YIN_OPENERS).find(k=>YIN_OPENERS[k]===opener);
+  const gen = genTaught("yin").filter(e=>Array.isArray(e.poses) && e.opener && YIN_OPENERS[e.opener]), lastT = gen[0] || null;
+  const strat = opt.strategy || "zufall", why = [], keys = Object.keys(YIN_OPENERS);
   const focus = YIN_FOCUS[opt.focus] || null, soft = opt.intensity==="sanft";
+  let openerKey = opt.opener, repeat = false;
+  if(!openerKey || openerKey==="random"){
+    const day = k => { const e = gen.find(x=>x.opener===k); return e ? genDaysAgo(e.taught) : null; };
+    if(strat==="vertiefung" && lastT){ openerKey = lastT.opener; repeat = true; why.push("Vertiefung: zuletzt am "+genDe(lastT.taught)+" unterrichtete generierte Stunde, Einstieg und Haltungen bewusst wiederholt."); }
+    else if(strat==="rotation"){
+      const never = keys.filter(k=>day(k)===null);
+      if(never.length){ openerKey = genPick(never); why.push("Rotation: Einstieg noch nicht unterrichtet."); }
+      else { openerKey = keys.slice().sort((a,b)=>day(b)-day(a))[0]; why.push("Rotation: Einstieg seit "+day(openerKey)+" Tagen nicht unterrichtet."); }
+    } else {
+      if(strat==="vertiefung") why.push("Vertiefung: noch keine unterrichtete generierte YIN-Stunde gemerkt, daher zufällig.");
+      const fresh = keys.filter(k=>!lastT || k!==lastT.opener);
+      openerKey = genPick(fresh.length ? fresh : keys);
+      if(strat!=="vertiefung") why.push("Zufall"+(lastT ? ", nicht der zuletzt unterrichtete Einstieg." : "."));
+    }
+  } else why.push("Einstieg von dir gewählt.");
+  const opener = YIN_OPENERS[openerKey];
   const yinStart = opener.end, yinEnd = 3120;                     // Savasana beginnt bei 52:00 wie in Yin Flow 2
   const target = (yinEnd - yinStart) - 60;                        // minus Dandasana
-  const lastSet = genLast().yin || [];
+  const lastSet = lastT ? lastT.poses : (genLast().yin || []);
   const pool = YIN_ORDER.filter(id => !(soft && YIN_POSES[id].intense) && id!=="banana" && id!=="twist");
-  let best = null;
+  const recent = new Set(gen.slice(0,2).flatMap(e=>e.poses));
+  const focusAvail = focus ? YIN_ORDER.filter(id => YIN_POSES[id].region===focus && (id==="twist" || id==="banana" || pool.includes(id))).length : 0;
+  let best = null, focusShort = false;
+  if(repeat){
+    const ids = lastT.poses.filter(id=>YIN_POSES[id]), sol = ids.length===lastT.poses.length ? (yinRebuild(ids, lastT.holds, target) || yinSolve(ids, target)) : null;
+    if(sol && !(soft && ids.some(id=>YIN_POSES[id].intense))){ best = {ids, sol}; why.push("Haltungen wie zuletzt"+(yinRebuild(ids,lastT.holds,target) ? ", auch die Haltezeiten." : ", Haltezeiten neu verteilt.")); }
+    else why.push("Die letzte Stunde ließ sich unter den jetzigen Einstellungen nicht wiederholen, daher neu zusammengesetzt.");
+  }
   for(let tries=0; tries<20000 && !best; tries++){
-    const weight = id => (focus && YIN_POSES[id].region===focus) ? 3 : 1;
+    const weight = id => (focus && YIN_POSES[id].region===focus ? 3 : 1) * (strat==="rotation" && !recent.has(id) ? 2 : 1);
     const chosen = new Set(["twist"]);
     const bag = []; pool.forEach(id => { for(let k=0;k<weight(id);k++) bag.push(id); });
     const want = 5 + Math.floor(Math.random()*4);
@@ -27616,15 +27651,18 @@ function genYin(opt){
     if(ids.filter(id=>YIN_POSES[id].intense).length>2) continue;   // höchstens zwei intensive Hüftöffner
     let run = 1, bad = false; for(let i=1;i<ids.length;i++){ run = YIN_POSES[ids[i]].region===YIN_POSES[ids[i-1]].region ? run+1 : 1; if(run>2) bad = true; }
     if(bad) continue;
-    if(focus){ const hit = ids.filter(id=>YIN_POSES[id].region===focus).length; if(hit < Math.ceil(ids.length*0.4)) continue; }
+    if(focus){ const hit = ids.filter(id=>YIN_POSES[id].region===focus).length, need = Math.min(Math.ceil(ids.length*0.4), focusAvail); if(hit < need) continue; }
     if(lastSet.length && ids.filter(id=>!lastSet.includes(id)).length < (tries<6000 ? 3 : 1)) continue; // Abwechslung zur letzten Stunde, bei kleinem Baustein-Pool gelockert
     const sol = yinSolve(ids, target); if(!sol) continue;
     best = {ids, sol};
   }
   if(!best) throw new Error("Mit diesen Einstellungen passt keine Stunde auf genau 60 Minuten. Bitte einen längeren Einstieg oder Intensität „Normal“ wählen.");
+  if(focus){ const hit = best.ids.filter(id=>YIN_POSES[id].region===focus).length; focusShort = hit < Math.ceil(best.ids.length*0.4); }
   const src = DATA[opener.src];
   const phases = src.phases.filter(p=>opener.phases.includes(p.name)).map(p=>genClone(p));
+  if(openerKey==="qikurz") phases.forEach(p=>p.blocks.forEach(b=>{ b.body = b.body.replace("<br>„Das ist der letzte Moment vor dem Flow.“",""); }));
   const dand = genClone(yinBlock("yinflow2","Dandasana"));
+  if(openerKey==="qikurz") dand.body = YIN_QIKURZ_DAND;
   let cur = yinStart; const yinBlocks = []; const cards = [];
   const addBlock = (b, dur, title) => { const nb = genClone(b); nb.time = genClock(cur); nb.title = title.replace(/\s*·\s*\d+:\d\d.*$/,"") + " · " + genClock(dur); yinBlocks.push(nb); cur += dur; };
   addBlock(dand, 60, dand.title);
@@ -27635,15 +27673,26 @@ function genYin(opt){
   const yinPhase = {name:"YIN", range:Math.floor(yinStart/60)+"–"+Math.floor(yinEnd/60), start:yinStart, blocks:yinBlocks};
   const y2 = DATA.yinflow2;
   const tail = y2.phases.filter(p=>p.name==="SAVASANA"||p.name==="ENDING").map(p=>genClone(p));
+  const allPh = [...phases, yinPhase, ...tail];
+  allPh.forEach(p=>p.blocks.forEach(b=>{ b.title = b.title.replace(/(·\s*\d+:\d\d)\s*Min\.\s*$/,"$1"); }));   // einheitliche Zeitangabe „· m:ss“
+  const warn = [{lvl:"hinweis", t:"Noch nicht erprobt: Diese YIN-Stunde ist ein Entwurf aus bestehenden Bausteinen. Reihenfolge und Haltezeiten sind im Unterricht nicht geprüft.", reg:[]}];
+  if(openerKey==="qikurz") warn.push({lvl:"hinweis", t:"Qi kurz: Die Überleitung zum Boden ist neu geschrieben und noch nicht erprobt. Danach folgen "+Math.round(((yinEnd-yinStart))/60)+" Minuten Bodenphase.", reg:[]});
+  if(focusShort) warn.push({lvl:"hinweis", t:"Schwerpunkt: Der Baustein-Pool bietet für diese Einstellungen nicht genug Haltungen mit diesem Schwerpunkt. Die Stunde enthält davon alle verfügbaren.", reg:[]});
+  const poseNames = best.ids.map(id=>YIN_POSES[id].name);
   const j = { label:"Generator · Yin Flow", theme:"Bewegen, um still zu werden.", color:y2.color,
     memory:["ANKOMMEN"].concat(best.ids.map(id=>YIN_POSES[id].name.toUpperCase()),["SAVASANA"]),
-    phases:[...phases, yinPhase, ...tail],
+    phases:allPh,
     cards:[...(src.cards||[]).filter(c=>opener.phases.includes(c.phase) && (+c.time.split(":")[0])*60 < opener.end), ...cards, ...(y2.cards||[]).filter(c=>c.phase==="SAVASANA")],
-    generated:{kind:"yin", at:new Date().toISOString()} };
-  const pl = PLAYLISTS[opener.src] || PLAYLISTS.yinflow2;
+    generated:{kind:"yin", at:new Date().toISOString(), opener:openerKey, openerName:opener.label, poses:best.ids, poseNames, holds:best.sol.map(o=>o.d), strategy:(opt.opener && opt.opener!=="random") ? "manuell" : strat, warnings:warn.map(x=>x.lvl+": "+x.t)} };
+  const pl0 = PLAYLISTS[opener.src] || PLAYLISTS.yinflow2;
+  let pl = pl0 ? genClone(pl0) : null;
+  if(pl && Array.isArray(pl.groups)){   // nur Gruppen zu Phasen, die in dieser Stunde vorkommen
+    const names = new Set(allPh.map(p=>p.name));
+    pl.groups = pl.groups.filter(g=>String(g.phase).split("&").map(s=>s.trim()).some(n=>names.has(n)));
+  }
   const total = genSum(j);
-  return { kind:"yin", journey:j, playlist:pl?genClone(pl):null, total, lastToken:best.ids,
-    summary:[["Einstieg",opener.label],["Posen",best.ids.map(id=>YIN_POSES[id].name).join(" · ")],["Yin-Teil",genClock(yinEnd-yinStart)],["Planzeit",genClock(total)]] };
+  return { kind:"yin", journey:j, playlist:pl, total, lastToken:best.ids, why, warn,
+    summary:[["Einstieg",opener.label],["Warum",why.join(" ")],["Posen",poseNames.join(" · ")],["Yin-Teil",genClock(yinEnd-yinStart)],["Planzeit",genClock(total)]] };
 }
 
 /* ---------- Speichern, Laden ---------- */
@@ -27656,7 +27705,7 @@ function genPersist(key, res, label){
 }
 function genLoadAll(){ const s = genStore(); Object.keys(s).forEach(k => { if(s[k] && s[k].journey && s[k].journey.phases){ DATA[k] = s[k].journey; if(s[k].playlist) PLAYLISTS[k] = s[k].playlist; } }); }
 genLoadAll();
-const genUi = { opt:{athletik:{lab:"random",strategy:"zufall",mixSg:false,load:"normal",core:"auto",flow:"auto",tail:"auto",release:"auto"}, yin:{opener:"random",focus:"all",intensity:"normal"}}, res:{athletik:null, yin:null}, msg:"", date:null, confirm:null };
+const genUi = { opt:{athletik:{lab:"random",strategy:"zufall",mixSg:false,load:"normal",core:"auto",flow:"auto",tail:"auto",release:"auto"}, yin:{opener:"random",strategy:"zufall",focus:"all",intensity:"normal"}}, res:{athletik:null, yin:null}, msg:"", date:null, confirm:null };
 // Speichert den aktuellen Wurf einmalig als eigene Klasse und liefert deren Schlüssel.
 function genSaveHour(kind, r){
   const s = genStore(); if(r.savedKey && s[r.savedKey]) return r.savedKey;
@@ -27675,13 +27724,12 @@ function genRender(){
   const resHtml = (kind,r) => {
     const warn = (r.warn||[]).map(w=>'<p class="wkw-note"><b>'+GEN_LVL[w.lvl]+':</b> '+wkEsc(w.t)+'</p>').join("");
     const det = (r.details||[]).length ? '<details><summary>Details zum Lab</summary>'+r.details.map(([a,b])=>'<p><b>'+wkEsc(a)+'</b><br>'+wkEsc(b)+'</p>').join("")+'</details>' : "";
-    const taught = kind==="athletik" ? '<div class="wkw-actions"><input type="date" data-gen-date value="'+(genUi.date||genToday())+'" aria-label="Datum der Stunde"><button data-gen-taught="athletik">Als unterrichtet markieren</button></div>' : "";
+    const taught = '<div class="wkw-actions"><input type="date" data-gen-date value="'+(genUi.date||genToday())+'" aria-label="Datum der Stunde"><button data-gen-taught="'+kind+'">Als unterrichtet markieren</button></div>';
     return '<div class="wkw-gen">'+r.summary.map(([a,b])=>'<p><b>'+wkEsc(a)+'</b><br>'+wkEsc(b)+'</p>').join("")+
-      (kind==="athletik" ? '<p class="wkw-note">'+wkEsc(genState(r))+'</p>' : "")+warn+det+
+      '<p class="wkw-note">'+wkEsc(genState(r))+'</p>'+warn+det+
       '<div class="wkw-actions"><button data-gen-open="'+kind+'">Öffnen</button><button data-gen-save="'+kind+'">Als Klasse speichern</button></div>'+taught+'</div>';
   };
-  const hist = genTaught().slice(0,5);
-  const histHtml = hist.length ? '<p class="wkw-note"><b>Zuletzt unterrichtet</b><br>'+hist.map(e=>wkEsc([genDe(e.taught), e.labName, e.coreName, e.flowName].filter(Boolean).join(" · ")+(e.load?" · Belastung "+e.load:""))+' <button data-gen-untaught="'+wkEsc(e.key)+'">Zurücknehmen</button>').join("<br>")+'</p>' : "";
+  const histHtml = kind => { const hist = genTaught(kind).slice(0,5); return hist.length ? '<p class="wkw-note"><b>Zuletzt unterrichtet</b><br>'+hist.map(e=>wkEsc([genDe(e.taught), e.labName, e.coreName, e.flowName, e.openerName].filter(Boolean).join(" · ")+(e.load?" · Belastung "+e.load:""))+' <button data-gen-untaught="'+wkEsc(e.key)+'">Zurücknehmen</button>').join("<br>")+'</p>' : ""; };
   const card = (kind,title,controls,extra) => {
     const r = genUi.res[kind];
     return '<div class="wkw-panel"><h4 class="wkw-h">'+title+'</h4>'+controls+
@@ -27697,11 +27745,12 @@ function genRender(){
       '<label>Flow'+sel("athletik.flow",o.athletik.flow,[["auto","Automatisch"],...Object.entries(GEN_FLOWS).map(([k,v])=>[k,v.name])])+'</label>'+
       '<label>Lab-Ergänzung im Flow'+sel("athletik.tail",o.athletik.tail,[["auto","Nach Empfehlung (entfällt bei erhöhter Belastung)"],["always","Immer dazu"],["never","Ohne"]])+'</label>'+
       '<label>Release'+sel("athletik.release",o.athletik.release,[["auto","Automatisch"],["existing","Bestehendes Release des Labs"],...Object.entries(GEN_RELEASES).map(([k,v])=>[k,v.name])])+'</label>'+
-      '<label>Sonnengruß A/B'+sel("athletik.mixSg",String(o.athletik.mixSg),[["false","Passend zum Lab"],["true","Aus einer anderen Stunde mischen"]])+'</label>', histHtml)+
+      '<label>Sonnengruß A/B'+sel("athletik.mixSg",String(o.athletik.mixSg),[["false","Passend zum Lab"],["true","Aus einer anderen Stunde mischen"]])+'</label>', histHtml("athletik"))+
     card("yin","Yin Flow (18 Uhr)",
-      '<label>Einstieg'+sel("yin.opener",o.yin.opener,[["random","Zufällig"],...Object.entries(YIN_OPENERS).map(([k,v])=>[k,v.label])])+'</label>'+
+      '<label>Einstieg'+sel("yin.opener",o.yin.opener,[["random","Automatisch (nach Auswahl)"],...Object.entries(YIN_OPENERS).map(([k,v])=>[k,v.label])])+'</label>'+
+      '<label>Auswahl (bei Einstieg „Automatisch“)'+sel("yin.strategy",o.yin.strategy,[["zufall","Zufall, nicht der zuletzt unterrichtete Einstieg"],["rotation","Rotation: am längsten nicht unterrichtet"],["vertiefung","Vertiefung: letzte unterrichtete Stunde wiederholen"]])+'</label>'+
       '<label>Schwerpunkt'+sel("yin.focus",o.yin.focus,[["all","Ganzer Körper"],["hueft","Hüfte"],["ruecken","Rücken und Wirbelsäule"],["schulter","Schulter und Seite"]])+'</label>'+
-      '<label>Intensität'+sel("yin.intensity",o.yin.intensity,[["normal","Normal"],["sanft","Sanft (ohne Frog, Deer, Dragon)"]])+'</label>')+
+      '<label>Intensität'+sel("yin.intensity",o.yin.intensity,[["normal","Normal"],["sanft","Sanft (ohne Frog, Deer, Dragon)"]])+'</label>', histHtml("yin"))+
     (genUi.msg?'<p class="wkw-note" role="status">'+wkEsc(genUi.msg)+'</p>':"");
 }
 function genBind(wrap, redraw){
@@ -27724,10 +27773,11 @@ function genBind(wrap, redraw){
         const r = genUi.res[d.genSave], had = r.savedKey && genStore()[r.savedKey];
         genUi.msg = had ? "Diese Stunde ist schon gespeichert." : (genSaveHour(d.genSave, r) ? "Gespeichert unter „Eigene Klassen“." : "Speichern fehlgeschlagen."); redraw();
       } else if(d.genTaught){
-        const r = genUi.res.athletik, key = genSaveHour("athletik", r), g = r.journey.generated;
+        const kind = d.genTaught, r = genUi.res[kind], key = genSaveHour(kind, r), g = r.journey.generated;
         if(!key) throw new Error("Speichern fehlgeschlagen.");
         const h = genHist().filter(x=>x.key!==key);
-        h.push({key, lab:g.lab, labName:g.labName, core:g.core, coreName:g.coreName, sg:g.sg, sgMixed:!!g.sgMixed, flow:g.flow, flowName:g.flowName, release:g.release, releaseName:g.releaseName, taught:genUi.date||genToday(), at:g.at});
+        if(kind==="yin") h.push({key, kind:"yin", lab:"yingen", labName:"Yin Flow (generiert)", opener:g.opener, openerName:g.openerName, poses:g.poses, poseNames:g.poseNames, holds:g.holds, taught:genUi.date||genToday(), at:g.at});
+        else h.push({key, lab:g.lab, labName:g.labName, core:g.core, coreName:g.coreName, sg:g.sg, sgMixed:!!g.sgMixed, flow:g.flow, flowName:g.flowName, release:g.release, releaseName:g.releaseName, taught:genUi.date||genToday(), at:g.at});
         genUi.msg = genHistSave(h) ? "Als unterrichtet markiert und gespeichert." : "Speichern fehlgeschlagen."; redraw();
       } else if(d.genUntaught){
         if(genUi.confirm!==d.genUntaught){ genUi.confirm = d.genUntaught; genUi.msg = "Noch einmal tippen: Die Markierung und eine eventuelle Rückmeldung dazu werden entfernt. Die gespeicherte Stunde bleibt."; }
@@ -27741,17 +27791,25 @@ function genBind(wrap, redraw){
 /* ---------- Unterrichtet: Rückmeldung in der Werkstatt (Belastung 1 bis 5, Notiz) ---------- */
 // Gleiche Historie wie beim Generator. Es gibt keine zweite Ablage, und nichts hier verändert automatisch eine Stunde.
 const genHistValid = h => Array.isArray(h) && h.every(e=>e && typeof e.key==="string" && typeof e.lab==="string" && typeof e.taught==="string" && /^\d{4}-\d\d-\d\d$/.test(e.taught));
-const genFb = { lab:GEN_LABS[0][0], date:null, msg:"" };
+const genFb = { lab:GEN_LABS[0][0], date:null, msg:"", kind:"athletik", filter:"alle" };
+const genKindName = k => k==="yin" ? "YIN" : "Athletik";
 function genFbView(){
-  const h = genTaught();
-  const items = h.map(e=>'<div class="wkw-panel"><strong>'+wkEsc(genDe(e.taught)+" · "+e.labName)+'</strong>'+
-    '<p class="wkw-note">'+wkEsc([e.coreName, e.flowName, e.releaseName, e.sg ? e.sg.replace(/\s*·.*$/,"") : ""].filter(Boolean).join(" · ") || "Von dir nachgetragen")+'</p>'+
+  const h = genTaughtAll().filter(e=>genFb.filter==="alle" || genKind(e)===genFb.filter);
+  const sub = e => genKind(e)==="yin"
+    ? (e.poseNames && e.poseNames.length ? [e.openerName, e.poseNames.join(", ")].filter(Boolean).join(" · ") : "Bestehende Klasse, von dir eingetragen")
+    : ([e.coreName, e.flowName, e.releaseName, e.sg ? e.sg.replace(/\s*·.*$/,"") : ""].filter(Boolean).join(" · ") || "Von dir nachgetragen");
+  const items = h.map(e=>'<div class="wkw-panel"><strong>'+wkEsc(genDe(e.taught)+" · "+e.labName)+'</strong> <span class="wkw-tag">'+genKindName(genKind(e))+'</span>'+
+    '<p class="wkw-note">'+wkEsc(sub(e))+'</p>'+
     '<label>Belastung für die Gruppe<select data-fb-load="'+wkEsc(e.key)+'"><option value="">–</option>'+[1,2,3,4,5].map(n=>'<option value="'+n+'"'+(e.load===n?" selected":"")+'>'+n+(n===1?" · leicht":n===5?" · sehr hoch":"")+'</option>').join("")+'</select></label>'+
     '<label>Notiz<textarea rows="3" data-fb-note="'+wkEsc(e.key)+'">'+wkEsc(e.note||"")+'</textarea></label>'+
     '<div class="wkw-actions"><button data-fb-del="'+wkEsc(e.key)+'">'+(genUi.confirm===e.key?"Wirklich entfernen":"Eintrag entfernen")+'</button></div></div>').join("");
+  const choices = genFb.kind==="yin" ? Object.entries(YIN_CLASSES) : GEN_LABS.map(l=>[l[0],l[1]]);
+  if(!choices.some(c=>c[0]===genFb.lab)) genFb.lab = choices[0][0];
   return '<p class="wkw-lead">Nach dem Unterrichten zwei freiwillige Eingaben: wie belastend war es für die Gruppe, und was ist dir aufgefallen? Das ändert nichts automatisch an deinen Stunden.</p>'+
+    '<label>Anzeigen<select data-fb-filter>'+[["alle","Alle Stunden"],["athletik","Nur Athletik"],["yin","Nur YIN"]].map(([k,l])=>'<option value="'+k+'"'+(k===genFb.filter?" selected":"")+'>'+l+'</option>').join("")+'</select></label>'+
     items + (h.length ? "" : '<p class="wkw-note">Noch nichts eingetragen. Markiere im Generator eine Stunde als unterrichtet oder trage unten eine nach.</p>')+
-    '<div class="wkw-panel"><h4 class="wkw-h">Stunde nachtragen</h4><label>Lab<select data-fb-lab>'+GEN_LABS.map(l=>'<option value="'+l[0]+'"'+(l[0]===genFb.lab?" selected":"")+'>'+wkEsc(l[1])+'</option>').join("")+'</select></label>'+
+    '<div class="wkw-panel"><h4 class="wkw-h">Stunde nachtragen</h4><label>Art<select data-fb-kind><option value="athletik"'+(genFb.kind==="athletik"?" selected":"")+'>Athletik</option><option value="yin"'+(genFb.kind==="yin"?" selected":"")+'>YIN</option></select></label>'+
+    '<label>'+(genFb.kind==="yin" ? "Bestehende YIN-Klasse" : "Lab")+'<select data-fb-lab>'+choices.map(c=>'<option value="'+c[0]+'"'+(c[0]===genFb.lab?" selected":"")+'>'+wkEsc(c[1])+'</option>').join("")+'</select></label>'+
     '<label>Datum<input type="date" data-fb-date value="'+(genFb.date||genToday())+'"></label><div class="wkw-actions"><button data-fb-add="1">Eintragen</button></div></div>'+
     (genFb.msg ? '<p class="wkw-note" role="status">'+wkEsc(genFb.msg)+'</p>' : "");
 }
@@ -27761,6 +27819,8 @@ function genFbBind(wrap, redraw){
     const d = e.target.dataset;
     if(d.fbLoad !== undefined){ const v = e.target.value; genFb.msg = upd(d.fbLoad, x=>{ x.load = v ? Math.max(1,Math.min(5,Math.trunc(Number(v)))) : null; }) ? "" : "Speichern fehlgeschlagen."; }
     else if(d.fbLab !== undefined) genFb.lab = e.target.value;
+    else if(d.fbKind !== undefined){ genFb.kind = e.target.value === "yin" ? "yin" : "athletik"; genFb.lab = ""; redraw(); }
+    else if(d.fbFilter !== undefined){ genFb.filter = ["alle","athletik","yin"].includes(e.target.value) ? e.target.value : "alle"; redraw(); }
     else if(d.fbDate !== undefined) genFb.date = /^\d{4}-\d\d-\d\d$/.test(e.target.value) ? e.target.value : null;
   });
   wrap.addEventListener("input", e=>{ const d = e.target.dataset; if(d.fbNote !== undefined) upd(d.fbNote, x=>{ x.note = e.target.value.slice(0,2000); }); });
@@ -27770,8 +27830,14 @@ function genFbBind(wrap, redraw){
       if(genUi.confirm!==d.fbDel){ genUi.confirm = d.fbDel; genFb.msg = "Noch einmal tippen: Der Eintrag mit Belastung und Notiz wird entfernt. Eine gespeicherte Stunde bleibt erhalten."; }
       else { genHistSave(genHist().filter(x=>x.key!==d.fbDel)); genUi.confirm = null; genFb.msg = "Eintrag entfernt."; }
     } else {
-      const lab = GEN_LABS.find(l=>l[0]===genFb.lab) || GEN_LABS[0], h = genHist();
-      h.push({key:"man"+Date.now(), lab:lab[0], labName:lab[1], core:null, coreName:"", sg:null, sgMixed:false, taught:genFb.date||genToday(), at:new Date().toISOString(), manual:true, load:null, note:""});
+      const h = genHist();
+      if(genFb.kind==="yin"){
+        const k = YIN_CLASSES[genFb.lab] ? genFb.lab : "yin";
+        h.push({key:"man"+Date.now(), kind:"yin", lab:k, labName:YIN_CLASSES[k], taught:genFb.date||genToday(), at:new Date().toISOString(), manual:true, load:null, note:""});
+      } else {
+        const lab = GEN_LABS.find(l=>l[0]===genFb.lab) || GEN_LABS[0];
+        h.push({key:"man"+Date.now(), lab:lab[0], labName:lab[1], core:null, coreName:"", sg:null, sgMixed:false, taught:genFb.date||genToday(), at:new Date().toISOString(), manual:true, load:null, note:""});
+      }
       genFb.msg = genHistSave(h) ? "Eingetragen." : "Speichern fehlgeschlagen.";
     }
     redraw();
