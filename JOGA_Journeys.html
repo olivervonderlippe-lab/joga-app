@@ -27234,10 +27234,10 @@ const GEN_META = {
   athletikbackbend:{coreRules:{prefer:["pilates"],avoid:["posterior"]},schulter:4,hand:3,core:2,bein:3,mob:5,tech:4,material:"Block",umkehr:false,voraus:"Schulter- und Brustwirbelsäulen-Mobilität, beschwerdefreie Handgelenke für den Wheel",kontra:"Rückenbeschwerden (z. B. Bandscheibe), Nacken- oder Handgelenksbeschwerden, Schwangerschaft bei Bauchlage",ausstieg:"Kinn zur Brust, Knie beugen, Wirbel für Wirbel ablegen",status:"Entwurf, noch nicht erprobt, Wheel-Teil von erfahrener Lehrperson prüfen lassen"},
   athletikdeepsquat:{coreRules:{prefer:["compression"],avoid:["posterior"]},schulter:1,hand:1,core:2,bein:4,mob:4,tech:3,material:"Blöcke, Wand oder Stuhl",umkehr:false,voraus:"beschwerdefreie Knie und Sprunggelenke",kontra:"Knie-, Sprunggelenks- oder Leistenbeschwerden",ausstieg:"Level wechseln, zurück in die Hocke oder in den Stand",status:"Entwurf, noch nicht erprobt"},
   athletiksidecrow:{coreRules:{prefer:["posterior"],avoid:["lateral"]},schulter:3,hand:4,core:4,bein:2,mob:4,tech:5,material:"Kissen oder Decke",umkehr:false,voraus:"belastbare Handgelenke, Crow-Grundlagen, Rotation in der Hocke",kontra:"Handgelenksbeschwerden, Rücken- oder Rippenbeschwerden bei starker Drehung",ausstieg:"Füße absetzen",status:"Entwurf, noch nicht erprobt"},
-  athletiklsit:{coreRules:{prefer:["crossbody"],avoid:["compression"]},schulter:3,hand:4,core:5,bein:2,mob:3,tech:4,material:"Blöcke",umkehr:false,voraus:"belastbare Handgelenke, Pike-Sitz, Schulter- und Bauchkraft",kontra:"Handgelenksbeschwerden, akute Hüftbeugerbeschwerden",ausstieg:"Füße absetzen",status:"Entwurf, noch nicht erprobt"},
+  athletiklsit:{coreRules:{prefer:["pilates"],alt:["posterior"],avoid:["compression"]},schulter:3,hand:4,core:5,bein:2,mob:3,tech:4,material:"Blöcke",umkehr:false,voraus:"belastbare Handgelenke, Pike-Sitz, Schulter- und Bauchkraft",kontra:"Handgelenksbeschwerden, akute Hüftbeugerbeschwerden",ausstieg:"Füße absetzen",status:"Entwurf, noch nicht erprobt"},
   athletiksingleleg:{coreRules:{prefer:["lateral"],avoid:["posterior"]},schulter:1,hand:1,core:3,bein:5,mob:3,tech:4,material:"Wand, Stuhl oder Block",umkehr:false,voraus:"beschwerdefreie Knie, Sprunggelenke und Hüften, Squat-Grundlagen",kontra:"Knie-, Sprunggelenks- oder Hüftbeschwerden",ausstieg:"Hand an der Wand, Level wechseln",status:"Entwurf, noch nicht erprobt"},
   athletiklateral:{coreRules:{prefer:["pilates"],avoid:["lateral"]},schulter:4,hand:3,core:4,bein:2,mob:2,tech:3,material:"keins",umkehr:false,voraus:"Planks sicher möglich, belastbare Schultern",kontra:"Schulter- oder Handgelenksbeschwerden, Schwangerschaft bei Bauchbelastung",ausstieg:"unteres Knie absetzen",status:"Entwurf, noch nicht erprobt"},
-  athletikpigeon:{coreRules:{prefer:["crossbody"],avoid:["compression"]},schulter:3,hand:4,core:4,bein:3,mob:5,tech:5,material:"Blöcke, Kissen oder Decke",umkehr:false,voraus:"Figure Four ohne Knieschmerz, belastbare Handgelenke, Crow-Grundlagen",kontra:"Knie-, Hüft- oder Handgelenksbeschwerden",ausstieg:"Standfuß absetzen",status:"Entwurf, noch nicht erprobt, nur für Fortgeschrittene"},
+  athletikpigeon:{coreRules:{prefer:["pilates"],alt:["posterior"],avoid:["compression"]},schulter:3,hand:4,core:4,bein:3,mob:5,tech:5,material:"Blöcke, Kissen oder Decke",umkehr:false,voraus:"Figure Four ohne Knieschmerz, belastbare Handgelenke, Crow-Grundlagen",kontra:"Knie-, Hüft- oder Handgelenksbeschwerden",ausstieg:"Standfuß absetzen",status:"Entwurf, noch nicht erprobt, nur für Fortgeschrittene"},
   athletiksplit:{coreRules:{prefer:["crossbody"],avoid:["dynamic"]},schulter:1,hand:1,core:3,bein:3,mob:5,tech:3,material:"Blöcke",umkehr:false,voraus:"beschwerdefreie Hüfte und Beinrückseite",kontra:"Zerrungen der Beinrückseite oder Leiste, akute Hüftbeschwerden",ausstieg:"Hände schieben, Becken zurück, Knie beugen",status:"Entwurf, noch nicht erprobt"}
 };
 // Core-Module: je 4:00, drei Blöcke. Compression ist der bestehende Core aus Pincha 3. Texte sind Entwürfe, noch nicht erprobt.
@@ -27252,8 +27252,8 @@ const GEN_CORES = {
     {t:"Double Leg Stretch", d:60, desc:"Rückenlage, Knie zur Brust. Arme und Beine gleichzeitig lang nach vorn und oben, in einem großen Kreis zurück zu den Knien. Sechs Wiederholungen. <span class='tag ground'>GROUND</span> Beine höher halten.",
       cue:["Knie zur Brust. Arme und Beine gemeinsam lang nach außen.","In einem großen Kreis zurück zu den Knien. Der Rücken bleibt am Boden.","Beine höher, wenn der untere Rücken abhebt."]}]},
   lateral: {name:"Lateral Core", focus:"seitliche Rumpfkraft", blocks:[
-    {t:"Side Plank", d:90, desc:"Seitstütz auf Unterarm oder Hand, je Seite zwei Mal 20 Sekunden, dazwischen Pause. <span class='tag ground'>GROUND</span> Unteres Knie bleibt am Boden.",
-      cue:["Seitstütz, Ellbogen unter der Schulter. Hüfte hoch, eine Linie vom Kopf bis zu den Füßen.","Zwanzig Sekunden, ablegen, zweiter Durchgang, dann die andere Seite.","Unteres Knie darf am Boden bleiben."]},
+    {t:"Side Plank", d:90, desc:"Seitstütz auf Unterarm oder Hand, je Seite einmal 30 Sekunden. Die übrige Zeit gehört dem Seitenwechsel und kurzen Pausen. <span class='tag ground'>GROUND</span> Unteres Knie bleibt am Boden.",
+      cue:["Seitstütz, Ellbogen unter der Schulter. Hüfte hoch, eine Linie vom Kopf bis zu den Füßen.","Dreißig Sekunden, ablegen, atmen, dann die andere Seite.","Unteres Knie darf am Boden bleiben."]},
     {t:"Hip Dips", d:90, desc:"Seitstütz auf dem Unterarm. Hüfte langsam Richtung Boden senken und wieder heben, 8 Mal je Seite. <span class='tag ground'>GROUND</span> Unteres Knie bleibt am Boden.",
       cue:["Seitstütz auf dem Unterarm. Hüfte langsam zum Boden senken, wieder heben.","Acht Mal, dann die andere Seite.","Nicht absinken lassen, die Schulter bleibt aktiv."]},
     {t:"Side Plank Rotation", d:60, desc:"Seitstütz, oberen Arm lang nach oben, dann unter dem Körper hindurchführen und zurück öffnen, 5 Mal je Seite. <span class='tag ground'>GROUND</span> Unteres Knie bleibt am Boden.",
@@ -27314,7 +27314,7 @@ function genWarn(labKey, coreId, mixedSg){
   const m = GEN_META[labKey], cm = GEN_CORE_META[coreId], out = [];
   if(m.coreRules.avoid.includes(coreId)) out.push({lvl:"ungeeignet", t:"Der Core „"+GEN_CORES[coreId].name+"“ passt laut den Lab-Regeln weniger zu diesem Lab."});
   if(m.schulter>=4) out.push({lvl:"erhöht", t:"Schultern: Das Lab fordert sie stark, danach folgen 13 Minuten Flow mit Down-Dog-Übergängen"+(cm.schulter>=3?" und ein Core mit Seitstütz":"")+". Down Dog im Flow bei Bedarf kürzer halten."});
-  if(m.hand>=4) out.push({lvl:"erhöht", t:"Handgelenke: Das Lab belastet sie stark, danach folgt Flow mit Down Dog"+(cm.hand>=2?" und ein Core mit Stütz auf den Händen":"")+". Eine Alternative für müde Handgelenke ansagen."});
+  if(m.hand>=4 || (m.hand>=3 && cm.hand>=3)) out.push({lvl:"erhöht", t:"Handgelenke: "+(m.hand>=4?"Das Lab belastet sie stark":"Lab und Core belasten sie")+", danach folgt Flow mit Down Dog"+(cm.hand>=2?" und ein Core mit Stütz auf den Händen":"")+". Eine Alternative für müde Handgelenke ansagen."});
   if(m.core>=4 && cm.rumpf>=4) out.push({lvl:"erhöht", t:"Rumpf: Lab und Core fordern beide stark. Den Core klein halten und Pausen anbieten."});
   if(m.bein>=4) out.push({lvl:"erhöht", t:"Beine: Nach dem Lab folgt die Warrior-Kette mit Einbein-Haltungen (Warrior III, Standing Split). Diese kurz halten."});
   if(m.hand>=4) out.push({lvl:"hinweis", t:"Das Release enthält keine eigene Handgelenksentlastung. Handgelenke vor dem Release kurz ausschütteln lassen."});
@@ -27336,7 +27336,7 @@ function genAthletik(opt){
     const pool = GEN_LABS.map(l=>l[0]).filter(loadOk), strat = opt.strategy || "zufall";
     const lastDay = k => { const e = taught.find(x=>x.lab===k); return e ? genDaysAgo(e.taught) : null; };
     if(strat==="vertiefung" && lastT && pool.includes(lastT.lab)){
-      labKey = lastT.lab; why.push("Vertiefung: zuletzt am "+genDe(lastT.taught)+" unterrichtet und bewusst wiederholt. Core und Sonnengruß wechseln.");
+      labKey = lastT.lab; why.push("Vertiefung: zuletzt am "+genDe(lastT.taught)+" unterrichtet und bewusst wiederholt. Core und Sonnengruß bleiben wie zuletzt, du kannst sie oben ändern.");
     } else if(strat==="rotation"){
       const never = pool.filter(k=>lastDay(k)===null);
       if(never.length){ labKey = genPick(never); why.push("Rotation: noch nicht unterrichtet."); }
@@ -27350,29 +27350,31 @@ function genAthletik(opt){
   } else why.push("Lab von dir gewählt.");
   const lab = DATA[labKey], labName = GEN_LABS.find(l=>l[0]===labKey)[1];
   const j = genClone(lab);
-  const repeat = !!(lastT && lastT.lab===labKey);   // gleiches Lab wie zuletzt: Core und Sonnengruß bewusst wechseln
-  let sgNote = "passend zum Lab", sgTitle = null;
+  const repeat = !!(lastT && lastT.lab===labKey && (opt.strategy||"zufall")==="vertiefung" && (!opt.lab || opt.lab==="random"));   // Vertiefung: bewährte Kombination bewusst wiederholen
+  let sgNote = "passend zum Lab", sgTitle = null, sgMixed = false;
   if(opt.mixSg){
     const flat = k => DATA[k].phases.flatMap(p=>p.blocks);
     const variants = GEN_LABS.map(l=>[l[0], flat(l[0])[GEN_SG_SLOT]]);
-    let distinct = variants.filter((v,i)=>variants.findIndex(x=>x[1].title===v[1].title)===i && v[1].title!==flat(labKey)[GEN_SG_SLOT].title);
-    if(repeat && lastT.sg) distinct = distinct.filter(v=>v[1].title!==lastT.sg).length ? distinct.filter(v=>v[1].title!==lastT.sg) : distinct;
+    const distinct = variants.filter((v,i)=>variants.findIndex(x=>x[1].title===v[1].title)===i && v[1].title!==flat(labKey)[GEN_SG_SLOT].title);
+    const again = repeat && lastT.sgMixed ? distinct.find(v=>v[1].title===lastT.sg) : null;
     if(distinct.length){
-      const pick = genPick(distinct);
+      const pick = again || genPick(distinct);
       j.phases.find(p=>p.name==="HEAT").blocks[0] = genClone(pick[1]);
-      sgTitle = pick[1].title; sgNote = sgTitle.replace(/\s*·.*$/,"") + " (aus " + GEN_LABS.find(l=>l[0]===pick[0])[1] + ")";
+      sgTitle = pick[1].title; sgMixed = true; sgNote = sgTitle.replace(/\s*·.*$/,"") + " (aus " + GEN_LABS.find(l=>l[0]===pick[0])[1] + ")";
     }
   }
   if(!sgTitle) sgTitle = j.phases.find(p=>p.name==="HEAT").blocks[0].title;
-  // Core: bevorzugte Module dreifach, ungeeignete nie bei „Auto“; der zuletzt unterrichtete Core wird vermieden.
+  // Core: bevorzugte Module dreifach, Alternativen doppelt, ungeeignete nie bei „Auto“; der zuletzt unterrichtete Core wird vermieden, außer bei Vertiefung.
   const cm = GEN_META[labKey].coreRules, cids = Object.keys(GEN_CORES);
   let coreId = opt.core, coreWhy;
-  if(!coreId || coreId==="auto"){
+  if((!coreId || coreId==="auto") && repeat && lastT.core && GEN_CORES[lastT.core] && !cm.avoid.includes(lastT.core)){
+    coreId = lastT.core; coreWhy = "Core: wie in der letzten unterrichteten Stunde.";
+  } else if(!coreId || coreId==="auto"){
     const bag = [], okIds = cids.filter(c=>!cm.avoid.includes(c));
     const varied = okIds.filter(c=>!lastT || c!==lastT.core);
-    (varied.length ? varied : okIds).forEach(c=>{ for(let n=0;n<(cm.prefer.includes(c)?3:1);n++) bag.push(c); });
+    (varied.length ? varied : okIds).forEach(c=>{ for(let n=0;n<(cm.prefer.includes(c)?3:(cm.alt||[]).includes(c)?2:1);n++) bag.push(c); });
     coreId = genPick(bag);
-    coreWhy = cm.prefer.includes(coreId) ? "Core: für dieses Lab bevorzugt." : "Core: neutral, nicht ausgeschlossen.";
+    coreWhy = cm.prefer.includes(coreId) ? "Core: für dieses Lab bevorzugt." : (cm.alt||[]).includes(coreId) ? "Core: als Alternative für dieses Lab vorgesehen." : "Core: neutral, nicht ausgeschlossen.";
   } else coreWhy = "Core von dir gewählt.";
   why.push(coreWhy);
   const coreDef = GEN_CORES[coreId];
@@ -27387,7 +27389,7 @@ function genAthletik(opt){
   const m = GEN_META[labKey], total = genSum(j);
   j.label = "Generator · Athletik · " + labName;
   j.theme = "Aus deinen Bausteinen zusammengesetzt.";
-  j.generated = { kind:"athletik", at:new Date().toISOString(), lab:labKey, labName, core:coreId, coreName:coreDef.name, sg:sgTitle, strategy:(opt.lab && opt.lab!=="random") ? "manuell" : (opt.strategy||"zufall"), warnings:warn.map(w=>w.lvl+": "+w.t) };
+  j.generated = { kind:"athletik", at:new Date().toISOString(), lab:labKey, labName, core:coreId, coreName:coreDef.name, sg:sgTitle, sgMixed, strategy:(opt.lab && opt.lab!=="random") ? "manuell" : (opt.strategy||"zufall"), warnings:warn.map(w=>w.lvl+": "+w.t) };
   const playlist = PLAYLISTS[labKey] ? genClone(PLAYLISTS[labKey]) : null;
   return { kind:"athletik", journey:j, playlist, total, lastToken:labKey, why, warn,
     summary:[["Lab",labName],["Warum",why.join(" ")],["Sonnengruß A/B",sgNote],["Core",coreDef.name+" · "+coreDef.focus+(alt.length?". Alternativen: "+alt.join(", "):"")],["Planzeit",genClock(total)]],
@@ -27498,7 +27500,7 @@ function genPersist(key, res, label){
 }
 function genLoadAll(){ const s = genStore(); Object.keys(s).forEach(k => { if(s[k] && s[k].journey && s[k].journey.phases){ DATA[k] = s[k].journey; if(s[k].playlist) PLAYLISTS[k] = s[k].playlist; } }); }
 genLoadAll();
-const genUi = { opt:{athletik:{lab:"random",strategy:"zufall",mixSg:false,load:"normal",core:"auto"}, yin:{opener:"random",focus:"all",intensity:"normal"}}, res:{athletik:null, yin:null}, msg:"", date:null };
+const genUi = { opt:{athletik:{lab:"random",strategy:"zufall",mixSg:false,load:"normal",core:"auto"}, yin:{opener:"random",focus:"all",intensity:"normal"}}, res:{athletik:null, yin:null}, msg:"", date:null, confirm:null };
 // Speichert den aktuellen Wurf einmalig als eigene Klasse und liefert deren Schlüssel.
 function genSaveHour(kind, r){
   const s = genStore(); if(r.savedKey && s[r.savedKey]) return r.savedKey;
@@ -27523,7 +27525,7 @@ function genRender(){
       '<div class="wkw-actions"><button data-gen-open="'+kind+'">Öffnen</button><button data-gen-save="'+kind+'">Als Klasse speichern</button></div>'+taught+'</div>';
   };
   const hist = genTaught().slice(0,5);
-  const histHtml = hist.length ? '<p class="wkw-note"><b>Zuletzt unterrichtet</b><br>'+hist.map(e=>wkEsc(genDe(e.taught)+" · "+e.labName+" · "+e.coreName)+' <button data-gen-untaught="'+wkEsc(e.key)+'">Zurücknehmen</button>').join("<br>")+'</p>' : "";
+  const histHtml = hist.length ? '<p class="wkw-note"><b>Zuletzt unterrichtet</b><br>'+hist.map(e=>wkEsc([genDe(e.taught), e.labName, e.coreName].filter(Boolean).join(" · ")+(e.load?" · Belastung "+e.load:""))+' <button data-gen-untaught="'+wkEsc(e.key)+'">Zurücknehmen</button>').join("<br>")+'</p>' : "";
   const card = (kind,title,controls,extra) => {
     const r = genUi.res[kind];
     return '<div class="wkw-panel"><h4 class="wkw-h">'+title+'</h4>'+controls+
@@ -27566,12 +27568,54 @@ function genBind(wrap, redraw){
         const r = genUi.res.athletik, key = genSaveHour("athletik", r), g = r.journey.generated;
         if(!key) throw new Error("Speichern fehlgeschlagen.");
         const h = genHist().filter(x=>x.key!==key);
-        h.push({key, lab:g.lab, labName:g.labName, core:g.core, coreName:g.coreName, sg:g.sg, taught:genUi.date||genToday(), at:g.at});
+        h.push({key, lab:g.lab, labName:g.labName, core:g.core, coreName:g.coreName, sg:g.sg, sgMixed:!!g.sgMixed, taught:genUi.date||genToday(), at:g.at});
         genUi.msg = genHistSave(h) ? "Als unterrichtet markiert und gespeichert." : "Speichern fehlgeschlagen."; redraw();
       } else if(d.genUntaught){
-        genHistSave(genHist().filter(x=>x.key!==d.genUntaught)); genUi.msg = "Markierung zurückgenommen. Die gespeicherte Stunde bleibt erhalten."; redraw();
+        if(genUi.confirm!==d.genUntaught){ genUi.confirm = d.genUntaught; genUi.msg = "Noch einmal tippen: Die Markierung und eine eventuelle Rückmeldung dazu werden entfernt. Die gespeicherte Stunde bleibt."; }
+        else { genHistSave(genHist().filter(x=>x.key!==d.genUntaught)); genUi.confirm = null; genUi.msg = "Markierung zurückgenommen. Die gespeicherte Stunde bleibt erhalten."; }
+        redraw();
       }
     } catch(err){ genUi.msg = err.message; redraw(); }
+  });
+}
+
+/* ---------- Unterrichtet: Rückmeldung in der Werkstatt (Belastung 1 bis 5, Notiz) ---------- */
+// Gleiche Historie wie beim Generator. Es gibt keine zweite Ablage, und nichts hier verändert automatisch eine Stunde.
+const genHistValid = h => Array.isArray(h) && h.every(e=>e && typeof e.key==="string" && typeof e.lab==="string" && typeof e.taught==="string" && /^\d{4}-\d\d-\d\d$/.test(e.taught));
+const genFb = { lab:GEN_LABS[0][0], date:null, msg:"" };
+function genFbView(){
+  const h = genTaught();
+  const items = h.map(e=>'<div class="wkw-panel"><strong>'+wkEsc(genDe(e.taught)+" · "+e.labName)+'</strong>'+
+    '<p class="wkw-note">'+wkEsc([e.coreName, e.sg ? e.sg.replace(/\s*·.*$/,"") : ""].filter(Boolean).join(" · ") || "Von dir nachgetragen")+'</p>'+
+    '<label>Belastung für die Gruppe<select data-fb-load="'+wkEsc(e.key)+'"><option value="">–</option>'+[1,2,3,4,5].map(n=>'<option value="'+n+'"'+(e.load===n?" selected":"")+'>'+n+(n===1?" · leicht":n===5?" · sehr hoch":"")+'</option>').join("")+'</select></label>'+
+    '<label>Notiz<textarea rows="3" data-fb-note="'+wkEsc(e.key)+'">'+wkEsc(e.note||"")+'</textarea></label>'+
+    '<div class="wkw-actions"><button data-fb-del="'+wkEsc(e.key)+'">'+(genUi.confirm===e.key?"Wirklich entfernen":"Eintrag entfernen")+'</button></div></div>').join("");
+  return '<p class="wkw-lead">Nach dem Unterrichten zwei freiwillige Eingaben: wie belastend war es für die Gruppe, und was ist dir aufgefallen? Das ändert nichts automatisch an deinen Stunden.</p>'+
+    items + (h.length ? "" : '<p class="wkw-note">Noch nichts eingetragen. Markiere im Generator eine Stunde als unterrichtet oder trage unten eine nach.</p>')+
+    '<div class="wkw-panel"><h4 class="wkw-h">Stunde nachtragen</h4><label>Lab<select data-fb-lab>'+GEN_LABS.map(l=>'<option value="'+l[0]+'"'+(l[0]===genFb.lab?" selected":"")+'>'+wkEsc(l[1])+'</option>').join("")+'</select></label>'+
+    '<label>Datum<input type="date" data-fb-date value="'+(genFb.date||genToday())+'"></label><div class="wkw-actions"><button data-fb-add="1">Eintragen</button></div></div>'+
+    (genFb.msg ? '<p class="wkw-note" role="status">'+wkEsc(genFb.msg)+'</p>' : "");
+}
+function genFbBind(wrap, redraw){
+  const upd = (key, f) => { const h = genHist(), e = h.find(x=>x.key===key); if(!e) return false; f(e); return genHistSave(h); };
+  wrap.addEventListener("change", e=>{
+    const d = e.target.dataset;
+    if(d.fbLoad !== undefined){ const v = e.target.value; genFb.msg = upd(d.fbLoad, x=>{ x.load = v ? Math.max(1,Math.min(5,Math.trunc(Number(v)))) : null; }) ? "" : "Speichern fehlgeschlagen."; }
+    else if(d.fbLab !== undefined) genFb.lab = e.target.value;
+    else if(d.fbDate !== undefined) genFb.date = /^\d{4}-\d\d-\d\d$/.test(e.target.value) ? e.target.value : null;
+  });
+  wrap.addEventListener("input", e=>{ const d = e.target.dataset; if(d.fbNote !== undefined) upd(d.fbNote, x=>{ x.note = e.target.value.slice(0,2000); }); });
+  wrap.addEventListener("click", e=>{
+    const b = e.target.closest("button"); if(!b || !(b.dataset.fbDel || b.dataset.fbAdd)) return; const d = b.dataset;
+    if(d.fbDel){
+      if(genUi.confirm!==d.fbDel){ genUi.confirm = d.fbDel; genFb.msg = "Noch einmal tippen: Der Eintrag mit Belastung und Notiz wird entfernt. Eine gespeicherte Stunde bleibt erhalten."; }
+      else { genHistSave(genHist().filter(x=>x.key!==d.fbDel)); genUi.confirm = null; genFb.msg = "Eintrag entfernt."; }
+    } else {
+      const lab = GEN_LABS.find(l=>l[0]===genFb.lab) || GEN_LABS[0], h = genHist();
+      h.push({key:"man"+Date.now(), lab:lab[0], labName:lab[1], core:null, coreName:"", sg:null, sgMixed:false, taught:genFb.date||genToday(), at:new Date().toISOString(), manual:true, load:null, note:""});
+      genFb.msg = genHistSave(h) ? "Eingetragen." : "Speichern fehlgeschlagen.";
+    }
+    redraw();
   });
 }
 /* === JIN_GENERATOR_END === */
@@ -27651,7 +27695,7 @@ function wkEdit(){
 }
 function wkBackup(){
   return '<details class="wkw-panel wkw-backup"><summary>Sicherung · Export und Import</summary>'+
-    '<p class="wkw-lead">Die Werkstatt speichert in diesem Browser. Exportiere eine Datei als Sicherung oder um Änderungen aus der alten Stundenwerkstatt zu übernehmen. Ein Import ersetzt den aktuellen Stand.</p>'+
+    '<p class="wkw-lead">Die Werkstatt speichert in diesem Browser. Exportiere eine Datei als Sicherung oder um Änderungen aus der alten Stundenwerkstatt zu übernehmen. Die Sicherung enthält auch deine unterrichteten Stunden mit Belastung und Notiz. Ein Import ersetzt den aktuellen Stand.</p>'+
     '<div class="wkw-actions"><button data-wk-action="export">Exportieren</button><label class="wkw-file">Datei importieren<input type="file" accept="application/json,.json" data-wk-import></label></div>'+
     '<label>Oder JSON einfügen<textarea rows="4" data-wk-paste placeholder="Inhalt der Sicherung"></textarea></label><button data-wk-action="paste-import">Eingefügten Text importieren</button><p class="wkw-note" id="wkBackupMsg"></p></details>';
 }
@@ -27659,11 +27703,11 @@ function renderWerkstatt(main){
   wksLoad();
   const wrap = document.createElement("div");
   wrap.className = "wkw";
-  wrap.innerHTML = '<div class="wkw-tabs">'+[["reihe","Reihe"],["vergleich","Vergleich"],["stunde","Stunde"],["generator","Generator"]].map(([k,l])=>'<button data-wk-tab="'+k+'">'+l+'</button>').join("")+'</div><div id="wkBody"></div><p class="wkw-status" id="wkStatus" role="status">Änderungen bleiben in diesem Browser. Mit „Sicherung“ lassen sie sich exportieren.</p>';
+  wrap.innerHTML = '<div class="wkw-tabs">'+[["reihe","Reihe"],["vergleich","Vergleich"],["stunde","Stunde"],["generator","Generator"],["unterrichtet","Unterrichtet"]].map(([k,l])=>'<button data-wk-tab="'+k+'">'+l+'</button>').join("")+'</div><div id="wkBody"></div><p class="wkw-status" id="wkStatus" role="status">Änderungen bleiben in diesem Browser. Mit „Sicherung“ lassen sie sich exportieren.</p>';
   main.appendChild(wrap);
   const body = wrap.querySelector("#wkBody"), status = wrap.querySelector("#wkStatus");
   function draw(open){
-    body.innerHTML = ({reihe:wkSeries,vergleich:wkCompare,stunde:wkEdit,generator:genRender})[wks.view]() + (wks.view==="stunde" ? wkBackup() : "");
+    body.innerHTML = ({reihe:wkSeries,vergleich:wkCompare,stunde:wkEdit,generator:genRender,unterrichtet:genFbView})[wks.view]() + (wks.view==="stunde" ? wkBackup() : "");
     body.querySelectorAll(".wkw-phase").forEach((e,i)=>{ e.open = !!(open && open.includes(i)); });
     wrap.querySelectorAll(".wkw-tabs button").forEach(b=>b.classList.toggle("on", b.dataset.wkTab===wks.view));
   }
@@ -27684,7 +27728,7 @@ function renderWerkstatt(main){
     if(!d.wkAction) return;
     const l = wkLesson(), v = wkVariant(), open = openList();
     if(d.wkAction==="export"){
-      const blob = new Blob([JSON.stringify(wks.lessons,null,1)],{type:"application/json"});
+      const blob = new Blob([JSON.stringify({version:2, lessons:wks.lessons, history:genHist()},null,1)],{type:"application/json"});
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
       a.download = "joga-werkstatt-sicherung-"+new Date().toISOString().slice(0,10)+".json"; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(()=>URL.revokeObjectURL(a.href),2000); return;
@@ -27704,6 +27748,7 @@ function renderWerkstatt(main){
       const lessons = Array.isArray(parsed) ? parsed : parsed && Array.isArray(parsed.lessons) ? parsed.lessons : null;
       const valid = lessons && lessons.length && lessons.every(x=>x && x.id && Array.isArray(x.variants) && x.variants.length && Array.isArray(x.decisions) && Array.isArray(x.data));
       if(!valid) throw new Error("Das ist keine Werkstatt-Sicherung.");
+      if(parsed && !Array.isArray(parsed) && parsed.history !== undefined){ if(!genHistValid(parsed.history)) throw new Error("Der Teil „Unterrichtet“ der Sicherung ist ungültig."); genHistSave(parsed.history); }
       wks.lessons = WK.normalize(lessons); wks.selected = wks.lessons[0].id; wks.variantId = "";
       wksSave(status); draw(); window.scrollTo(0,0);
       status.textContent = "Sicherung importiert und gespeichert.";
@@ -27738,7 +27783,7 @@ function renderWerkstatt(main){
       refreshTotals();
     }
   });
-  genBind(wrap, ()=>draw());
+  genBind(wrap, ()=>draw()); genFbBind(wrap, ()=>draw());
   draw();
 }
 /* === JIN_WERKSTATT_END === */
