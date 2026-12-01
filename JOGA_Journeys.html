@@ -329,6 +329,7 @@
   .wkw-dec{border-top:1px solid var(--line); padding-top:6px; margin-top:6px;}
   .wkw-file{display:inline-flex; align-items:center; position:relative; overflow:hidden;} .wkw-file input{position:absolute; inset:0; opacity:0; cursor:pointer; padding:0;}
   .wkw-status{font-size:12px; color:var(--text-3); margin-top:14px;}
+  .wkw-gen{border-top:1px solid var(--line); margin-top:10px; padding-top:6px;} .wkw-gen p{margin:6px 0; font-size:13px; color:var(--text-2);} .wkw-gen b{color:var(--text-3); font-size:11px; text-transform:uppercase; letter-spacing:.4px;}
   /* === JIN_WERKSTATT_CSS_END === */
 
 </style>
@@ -26522,6 +26523,200 @@ function addModule(variant, moduleId) {
 const WK = {manuscript, fields, base, edges, review, sources, decisions, phaseGroup, clone, uid, clock, total, openCount, createVariant, seed, normalize, duplicateLesson, addVariant, addModule};
 return WK; })();
 
+/* === JIN_GENERATOR_START === Spontan-Generator: setzt Stunden aus deinen vorhandenen Bausteinen zusammen (kein neuer Yoga-Text). */
+const GEN_KEY = "jin-generated-v1", GEN_LAST = "jin-gen-last";
+const GEN_LABS = [
+  ["athletikpincha3","Pincha"],["athletikhandstand","Handstand"],["athletikcrow","Crow & Tripod"],
+  ["athletikkopfstand","Kopfstand"],["athletikcompression","Compression & Press"]
+];
+const GEN_SG_SLOT = 4;          // Sonnengruß-Block im HEAT, in allen Athletik-Klassen 3:00 lang
+const genClock = n => Math.floor(n/60)+":"+String(n%60).padStart(2,"0");
+const genClone = o => JSON.parse(JSON.stringify(o));
+const genPick = a => a[Math.floor(Math.random()*a.length)];
+const genShuffle = a => { const r = a.slice(); for(let i=r.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [r[i],r[j]]=[r[j],r[i]]; } return r; };
+const genDur = t => { const m = /·\s*(\d+):(\d\d)(?:\s*Min\.)?\s*$/.exec(t); return m ? (+m[1])*60 + (+m[2]) : null; };
+function genLast(){ try { return JSON.parse(localStorage.getItem(GEN_LAST)||"{}"); } catch(e){ return {}; } }
+function genSetLast(k,v){ const l = genLast(); l[k] = v; try { localStorage.setItem(GEN_LAST, JSON.stringify(l)); } catch(e){} }
+function genSum(j){ return j.phases.reduce((s,p)=>s+p.blocks.reduce((a,b)=>a+(genDur(b.title)||0),0),0); }
+
+/* ---------- Athletik ---------- */
+function genAthletik(opt){
+  const last = genLast().athletik;
+  let labKey = opt.lab;
+  if(!labKey || labKey==="random") labKey = genPick(GEN_LABS.filter(l=>l[0]!==last).map(l=>l[0]));
+  const lab = DATA[labKey], labName = GEN_LABS.find(l=>l[0]===labKey)[1];
+  const j = genClone(lab);
+  let sgNote = "passend zum Lab";
+  if(opt.mixSg){
+    const flat = k => DATA[k].phases.flatMap(p=>p.blocks);
+    const variants = GEN_LABS.map(l=>[l[0], flat(l[0])[GEN_SG_SLOT]]);
+    const distinct = variants.filter((v,i)=>variants.findIndex(x=>x[1].title===v[1].title)===i && v[1].title!==flat(labKey)[GEN_SG_SLOT].title);
+    if(distinct.length){
+      const pick = genPick(distinct);
+      const heat = j.phases.find(p=>p.name==="HEAT");
+      heat.blocks[0] = genClone(pick[1]); sgNote = pick[1].title.replace(/\s*·.*$/,"") + " (aus " + GEN_LABS.find(l=>l[0]===pick[0])[1] + ")";
+    }
+  }
+  const stamp = new Date();
+  j.label = "Generator · Athletik · " + labName;
+  j.theme = "Aus deinen Bausteinen zusammengesetzt.";
+  j.generated = { kind:"athletik", at:stamp.toISOString() };
+  const playlist = PLAYLISTS[labKey] ? genClone(PLAYLISTS[labKey]) : null;
+  const total = genSum(j);
+  return { kind:"athletik", journey:j, playlist, total, lastToken:labKey,
+    summary:[["Lab",labName],["Sonnengruß A/B",sgNote],["Heimübung","im Lab enthalten"],["Planzeit",genClock(total)]] };
+}
+
+/* ---------- Yin Flow ---------- */
+// Bausteine: [Quelle, Titelanfang rechts, Titelanfang links|null]. Texte kommen unverändert aus der Quelle.
+const YIN_POSES = {
+  hb:     {name:"Half Butterfly", stage:1, region:"R", holds:[120,180,240], parts:[["yinflow2","Half Butterfly rechts"],["yinflow2","Half Butterfly links"]]},
+  deer:   {name:"Deer", stage:1, region:"H", holds:[180], intense:true, parts:[["yin","Deer R"],["yin","Deer L"]]},
+  bfly:   {name:"Butterfly", stage:1, region:"H", holds:[120,180,240], parts:[["yinflow2","Butterfly"]]},
+  dragon: {name:"Dragon", stage:2, region:"H", holds:[120], intense:true, parts:[["yinflow2","Dragon rechts"],["yinflow2","Dragon links"]]},
+  sphinx: {name:"Sphinx → Half Resting Frog", stage:2, region:"R", holds:[120], fixed:true, parts:[["yinflow2","Sphinx"],["yinflow2","Half Resting Frog rechts"],["yinflow2","Half Resting Frog links"]]},
+  frog:   {name:"Frog", stage:2, region:"H", holds:[120], intense:true, parts:[["yinflow2","Frog"]]},
+  thread: {name:"Thread the Needle", stage:2, region:"S", holds:[120,180], parts:[["yinflow2","Thread the Needle rechts"],["yinflow2","Thread the Needle links"]]},
+  heart:  {name:"Melting Heart", stage:2, region:"S", holds:[180], parts:[["yin","Melting Heart Pose"]]},
+  rbfly:  {name:"Reclined Butterfly", stage:3, region:"H", holds:[180,240], parts:[["yin","Reclined Butterfly"]]},
+  fig4:   {name:"Figure Four", stage:3, region:"H", holds:[120,180], parts:[["yinsoftflow","Figure Four rechts"],["yinsoftflow","Figure Four links"]]},
+  obook:  {name:"Open Book", stage:3, region:"S", holds:[120,180], parts:[["yinsoftflow","Open Book rechts"],["yinsoftflow","Open Book links"]]},
+  pendel: {name:"Kniependel", stage:3, region:"R", holds:[120], parts:[["yinsoftflow","Kniependel"]]},
+  twist:  {name:"Reclined Twist", stage:3, region:"R", holds:[120,180,240], required:true, parts:[["yinflow2","Reclined Twist rechts"],["yinflow2","Reclined Twist links"]]},
+  banana: {name:"Bananasana", stage:3, region:"S", holds:[120], parts:[["yinflow2","Bananasana rechts"],["yinflow2","Bananasana links"]]}
+};
+const YIN_ORDER = ["hb","deer","bfly","dragon","sphinx","frog","thread","heart","rbfly","fig4","obook","pendel","twist","banana"];
+const YIN_OPENERS = {
+  bewegen: {label:"Bewegen (Yin Flow 2)", src:"yinflow2", phases:["ZENTRIERUNG","FLOW"], end:1080},
+  qisonne: {label:"Qi & Sonnengruß (Yin Energy)", src:"yinenergy", phases:["AWAKEN","FLOW"], end:1500},
+  qikurz:  {label:"Qi kurz (Yin Energy)", src:"yinenergy", phases:["AWAKEN"], end:480}
+};
+const YIN_FOCUS = {hueft:"H", ruecken:"R", schulter:"S"};
+function yinBlock(src, prefix){
+  const all = DATA[src].phases.flatMap(p=>p.blocks), name = x=>x.title.replace(/\s*·\s*\d+:\d\d.*$/,"");
+  const b = all.find(x=>name(x)===prefix) || all.find(x=>name(x).startsWith(prefix+" "));
+  if(!b) throw new Error("Baustein fehlt: "+src+" / "+prefix);
+  return b;
+}
+// Passt Haltezeiten an, bis die Summe genau trifft. holdsPer ist je Pose die Zeit pro Block.
+function yinSolve(ids, target){
+  const opts = ids.map(id => { const p = YIN_POSES[id];
+    if(p.fixed) return [{d:120, total:120+60+60, holds:[120,60,60]}];
+    return p.holds.map(h => ({d:h, total:h*p.parts.length, holds:p.parts.map(()=>h)})); });
+  const res = []; (function rec(i,acc,sum){ if(res.length>400) return;
+    if(i===opts.length){ if(sum===target) res.push(acc.slice()); return; }
+    for(const o of genShuffle(opts[i])){ if(sum+o.total>target) continue; acc.push(o); rec(i+1,acc,sum+o.total); acc.pop(); } })(0,[],0);
+  return res.length ? genPick(res) : null;
+}
+function genYin(opt){
+  const opener = YIN_OPENERS[opt.opener==="random"||!opt.opener ? genPick(Object.keys(YIN_OPENERS)) : opt.opener];
+  const openerKey = Object.keys(YIN_OPENERS).find(k=>YIN_OPENERS[k]===opener);
+  const focus = YIN_FOCUS[opt.focus] || null, soft = opt.intensity==="sanft";
+  const yinStart = opener.end, yinEnd = 3120;                     // Savasana beginnt bei 52:00 wie in Yin Flow 2
+  const target = (yinEnd - yinStart) - 60;                        // minus Dandasana
+  const lastSet = genLast().yin || [];
+  const pool = YIN_ORDER.filter(id => !(soft && YIN_POSES[id].intense) && id!=="banana" && id!=="twist");
+  let best = null;
+  for(let tries=0; tries<20000 && !best; tries++){
+    const weight = id => (focus && YIN_POSES[id].region===focus) ? 3 : 1;
+    const chosen = new Set(["twist"]);
+    const bag = []; pool.forEach(id => { for(let k=0;k<weight(id);k++) bag.push(id); });
+    const want = 5 + Math.floor(Math.random()*4);
+    for(const id of genShuffle(bag)){ if(chosen.size>=want) break; chosen.add(id); }
+    if(Math.random()<0.5) chosen.add("banana");
+    const ids = YIN_ORDER.filter(id => chosen.has(id));
+    const st = n => ids.filter(id=>YIN_POSES[id].stage===n).length;
+    if(st(1)<1 || st(2)<1 || st(3)<2) continue;                    // jede Lage kommt vor, am Ende mindestens zwei Rückenlagen
+    if(ids.filter(id=>YIN_POSES[id].intense).length>2) continue;   // höchstens zwei intensive Hüftöffner
+    let run = 1, bad = false; for(let i=1;i<ids.length;i++){ run = YIN_POSES[ids[i]].region===YIN_POSES[ids[i-1]].region ? run+1 : 1; if(run>2) bad = true; }
+    if(bad) continue;
+    if(focus){ const hit = ids.filter(id=>YIN_POSES[id].region===focus).length; if(hit < Math.ceil(ids.length*0.4)) continue; }
+    if(lastSet.length && ids.filter(id=>!lastSet.includes(id)).length < (tries<6000 ? 3 : 1)) continue; // Abwechslung zur letzten Stunde, bei kleinem Baustein-Pool gelockert
+    const sol = yinSolve(ids, target); if(!sol) continue;
+    best = {ids, sol};
+  }
+  if(!best) throw new Error("Mit diesen Einstellungen passt keine Stunde auf genau 60 Minuten. Bitte einen längeren Einstieg oder Intensität „Normal“ wählen.");
+  const src = DATA[opener.src];
+  const phases = src.phases.filter(p=>opener.phases.includes(p.name)).map(p=>genClone(p));
+  const dand = genClone(yinBlock("yinflow2","Dandasana"));
+  let cur = yinStart; const yinBlocks = []; const cards = [];
+  const addBlock = (b, dur, title) => { const nb = genClone(b); nb.time = genClock(cur); nb.title = title.replace(/\s*·\s*\d+:\d\d.*$/,"") + " · " + genClock(dur); yinBlocks.push(nb); cur += dur; };
+  addBlock(dand, 60, dand.title);
+  best.ids.forEach((id,i) => { const p = YIN_POSES[id], o = best.sol[i], startAt = cur;
+    p.parts.forEach((pt,k) => { const blk = yinBlock(pt[0],pt[1]); addBlock(blk, o.holds[k], blk.title); });
+    cards.push({label:p.name.toUpperCase().slice(0,22), phase:"YIN", time:genClock(startAt), title:p.name,
+      body:{H:"Hüfte",R:"Rücken und Beinrückseite",S:"Schulter und Seite"}[p.region]+" · "+(p.fixed?"2:00 + je 1:00":(p.parts.length>1?"je ":"")+genClock(o.d))}); });
+  const yinPhase = {name:"YIN", range:Math.floor(yinStart/60)+"–"+Math.floor(yinEnd/60), start:yinStart, blocks:yinBlocks};
+  const y2 = DATA.yinflow2;
+  const tail = y2.phases.filter(p=>p.name==="SAVASANA"||p.name==="ENDING").map(p=>genClone(p));
+  const j = { label:"Generator · Yin Flow", theme:"Bewegen, um still zu werden.", color:y2.color,
+    memory:["ANKOMMEN"].concat(best.ids.map(id=>YIN_POSES[id].name.toUpperCase()),["SAVASANA"]),
+    phases:[...phases, yinPhase, ...tail],
+    cards:[...(src.cards||[]).filter(c=>opener.phases.includes(c.phase) && (+c.time.split(":")[0])*60 < opener.end), ...cards, ...(y2.cards||[]).filter(c=>c.phase==="SAVASANA")],
+    generated:{kind:"yin", at:new Date().toISOString()} };
+  const pl = PLAYLISTS[opener.src] || PLAYLISTS.yinflow2;
+  const total = genSum(j);
+  return { kind:"yin", journey:j, playlist:pl?genClone(pl):null, total, lastToken:best.ids,
+    summary:[["Einstieg",opener.label],["Posen",best.ids.map(id=>YIN_POSES[id].name).join(" · ")],["Yin-Teil",genClock(yinEnd-yinStart)],["Planzeit",genClock(total)]] };
+}
+
+/* ---------- Speichern, Laden ---------- */
+function genStore(){ try { return JSON.parse(localStorage.getItem(GEN_KEY)||"{}"); } catch(e){ return {}; } }
+function genPersist(key, res, label){
+  const s = genStore(); const j = res.journey; if(label) j.label = label;
+  s[key] = {journey:j, playlist:res.playlist};
+  try { localStorage.setItem(GEN_KEY, JSON.stringify(s)); } catch(e){ return false; }
+  DATA[key] = j; if(res.playlist) PLAYLISTS[key] = res.playlist; return true;
+}
+function genLoadAll(){ const s = genStore(); Object.keys(s).forEach(k => { if(s[k] && s[k].journey && s[k].journey.phases){ DATA[k] = s[k].journey; if(s[k].playlist) PLAYLISTS[k] = s[k].playlist; } }); }
+genLoadAll();
+const genUi = { opt:{athletik:{lab:"random",mixSg:false}, yin:{opener:"random",focus:"all",intensity:"normal"}}, res:{athletik:null, yin:null}, msg:"" };
+function genRender(){
+  const o = genUi.opt, sel = (id,v,items) => '<select data-gen-opt="'+id+'">'+items.map(([k,l])=>'<option value="'+k+'" '+(k===v?"selected":"")+'>'+wkEsc(l)+'</option>').join("")+'</select>';
+  const card = (kind,title,controls) => {
+    const r = genUi.res[kind];
+    return '<div class="wkw-panel"><h4 class="wkw-h">'+title+'</h4>'+controls+
+      '<div class="wkw-actions"><button class="wkw-primary" data-gen-do="'+kind+'">'+(r?"Neu würfeln":"Generieren")+'</button></div>'+
+      (r?'<div class="wkw-gen">'+r.summary.map(([a,b])=>'<p><b>'+wkEsc(a)+'</b><br>'+wkEsc(b)+'</p>').join("")+
+        '<div class="wkw-actions"><button data-gen-open="'+kind+'">Öffnen</button><button data-gen-save="'+kind+'">Als Klasse speichern</button></div></div>':"")+'</div>';
+  };
+  return '<p class="wkw-lead">Setzt eine 60-Minuten-Stunde aus deinen vorhandenen Bausteinen zusammen. Es entsteht kein neuer Yoga-Text. Lies die Stunde vor dem Unterrichten einmal durch.</p>'+
+    card("athletik","Athletik (7 Uhr)",
+      '<label>Lab'+sel("athletik.lab",o.athletik.lab,[["random","Zufällig, nicht wie zuletzt"],...GEN_LABS.map(l=>[l[0],l[1]])])+'</label>'+
+      '<label>Sonnengruß A/B'+sel("athletik.mixSg",String(o.athletik.mixSg),[["false","Passend zum Lab"],["true","Aus einer anderen Stunde mischen"]])+'</label>')+
+    card("yin","Yin Flow (18 Uhr)",
+      '<label>Einstieg'+sel("yin.opener",o.yin.opener,[["random","Zufällig"],...Object.entries(YIN_OPENERS).map(([k,v])=>[k,v.label])])+'</label>'+
+      '<label>Schwerpunkt'+sel("yin.focus",o.yin.focus,[["all","Ganzer Körper"],["hueft","Hüfte"],["ruecken","Rücken und Wirbelsäule"],["schulter","Schulter und Seite"]])+'</label>'+
+      '<label>Intensität'+sel("yin.intensity",o.yin.intensity,[["normal","Normal"],["sanft","Sanft (ohne Frog, Deer, Dragon)"]])+'</label>')+
+    (genUi.msg?'<p class="wkw-note" role="status">'+wkEsc(genUi.msg)+'</p>':"");
+}
+function genBind(wrap, redraw){
+  wrap.addEventListener("change", e=>{
+    const id = e.target.dataset.genOpt; if(!id) return;
+    const [k,f] = id.split("."); genUi.opt[k][f] = f==="mixSg" ? e.target.value==="true" : e.target.value;
+  });
+  wrap.addEventListener("click", e=>{
+    const b = e.target.closest("button"); if(!b) return; const d = b.dataset;
+    try {
+      if(d.genDo){
+        const opt = genUi.opt[d.genDo], r = d.genDo==="athletik" ? genAthletik(opt) : genYin({...opt, focus:opt.focus});
+        if(r.total!==3600) throw new Error("Planzeit "+genClock(r.total)+" statt 60:00. Bitte neu würfeln.");
+        genUi.res[d.genDo] = r; genSetLast(d.genDo, r.lastToken); genUi.msg = "";
+        genPersist(d.genDo==="athletik"?"genathletik":"genyin", r); redraw();
+      } else if(d.genOpen){
+        const key = d.genOpen==="athletik"?"genathletik":"genyin";
+        switchJourney(key); render(); window.scrollTo(0,0);
+      } else if(d.genSave){
+        const r = genUi.res[d.genSave], t = new Date(), stamp = t.toLocaleDateString("de-DE",{day:"numeric",month:"numeric"})+" "+t.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
+        const key = "gen"+d.genSave.slice(0,3)+t.getTime();
+        const ok = genPersist(key, genClone(r), (d.genSave==="athletik"?"Athletik · "+r.summary[0][1]:"Yin Flow")+" · "+stamp);
+        genUi.msg = ok ? "Gespeichert unter „Eigene Klassen“." : "Speichern fehlgeschlagen."; redraw();
+      }
+    } catch(err){ genUi.msg = err.message; redraw(); }
+  });
+}
+/* === JIN_GENERATOR_END === */
+
 /* === JIN_WERKSTATT_START === Stundenwerkstatt: Reihe, Vergleich, Stunde. Kern (WK) steht davor. */
 const WKS_KEY = "jin-werkstatt-v1";
 const wks = { lessons:null, selected:"0", variantId:"", view:"reihe", cmp:["0","1"], status:"", timer:null, saved:true };
@@ -26605,11 +26800,11 @@ function renderWerkstatt(main){
   wksLoad();
   const wrap = document.createElement("div");
   wrap.className = "wkw";
-  wrap.innerHTML = '<div class="wkw-tabs">'+[["reihe","Reihe"],["vergleich","Vergleich"],["stunde","Stunde"]].map(([k,l])=>'<button data-wk-tab="'+k+'">'+l+'</button>').join("")+'</div><div id="wkBody"></div><p class="wkw-status" id="wkStatus" role="status">Änderungen bleiben in diesem Browser. Mit „Sicherung“ lassen sie sich exportieren.</p>';
+  wrap.innerHTML = '<div class="wkw-tabs">'+[["reihe","Reihe"],["vergleich","Vergleich"],["stunde","Stunde"],["generator","Generator"]].map(([k,l])=>'<button data-wk-tab="'+k+'">'+l+'</button>').join("")+'</div><div id="wkBody"></div><p class="wkw-status" id="wkStatus" role="status">Änderungen bleiben in diesem Browser. Mit „Sicherung“ lassen sie sich exportieren.</p>';
   main.appendChild(wrap);
   const body = wrap.querySelector("#wkBody"), status = wrap.querySelector("#wkStatus");
   function draw(open){
-    body.innerHTML = ({reihe:wkSeries,vergleich:wkCompare,stunde:wkEdit})[wks.view]() + (wks.view==="stunde" ? wkBackup() : "");
+    body.innerHTML = ({reihe:wkSeries,vergleich:wkCompare,stunde:wkEdit,generator:genRender})[wks.view]() + (wks.view==="stunde" ? wkBackup() : "");
     body.querySelectorAll(".wkw-phase").forEach((e,i)=>{ e.open = !!(open && open.includes(i)); });
     wrap.querySelectorAll(".wkw-tabs button").forEach(b=>b.classList.toggle("on", b.dataset.wkTab===wks.view));
   }
@@ -26684,9 +26879,11 @@ function renderWerkstatt(main){
       refreshTotals();
     }
   });
+  genBind(wrap, ()=>draw());
   draw();
 }
 /* === JIN_WERKSTATT_END === */
+
 
 </script>
 </body>
